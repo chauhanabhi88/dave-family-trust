@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Modules\Banner\Database\Seeders\HomeSliderGroupSeeder;
@@ -152,4 +153,17 @@ it('seeds the home slider group and welcome block idempotently', function () {
 
     expect(Block::where('slug', 'home-welcome')->count())->toBe(1)
         ->and(app(BannerGroupRepository::class)->getSlidesForGroup('home-slider', app()->getLocale()))->toBeEmpty();
+});
+
+it('renders the welcome block on the home page and hides it when disabled', function () {
+    $this->seed(HomeWelcomeBlockSeeder::class);
+    $block = Block::where('slug', 'home-welcome')->firstOrFail();
+    DB::table('cms_block_translation')->where('block_id', $block->id)->update(['title' => 'Jai Mataji Welcome', 'content' => '<p>Warm <strong>greetings</strong></p>']);
+
+    $this->get('/')->assertOk()->assertSee('Jai Mataji Welcome')->assertSee('<strong>greetings</strong>', false);
+
+    $block->update(['is_enabled' => 2]);
+    Cache::flush();
+
+    $this->get('/')->assertOk()->assertDontSee('Jai Mataji Welcome')->assertDontSee('greetings');
 });
