@@ -10,7 +10,7 @@
     "Customer": true,
     "Dashboard": true,
     "Directory": true,
-    "ImportReport": true,
+    "ImportReport": false,
     "Language": true,
     "LaravelPWA": false,
     "Mail": true,
