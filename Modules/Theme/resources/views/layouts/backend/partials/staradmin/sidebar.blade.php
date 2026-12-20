@@ -11,7 +11,7 @@ $menu = app(MenuRepository::class)->getMenu();
   <div class="sidebar-inner ps-enabled">
     <ul class="nav">
       <li class="nav-item brand-logo">
-        <a class="nav-link" href="{{ route('admin.dashboard.index', updateUrlParams()) }}"><img src="{{ asset('modules/theme/backend/images/logo.png') }}" alt="logo"></a>
+        <a class="nav-link" href="{{ route('admin.dashboard.index', updateUrlParams()) }}"><img src="{{ \Modules\Theme\Support\SiteLayoutData::logoUrl() ?: asset('modules/theme/backend/images/logo.png') }}" alt="logo"></a>
       </li>
       {!! $menu !!}
       <li class="nav-item">

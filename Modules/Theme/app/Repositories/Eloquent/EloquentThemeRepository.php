@@ -2,10 +2,7 @@
 
 namespace Modules\Theme\Repositories\Eloquent;
 
-use Modules\Theme\Repositories\ThemeRepository;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
+use Modules\Theme\Repositories\ThemeRepository;
 
-class EloquentThemeRepository extends EloquentBaseRepository implements ThemeRepository
-{
-    
-}
+class EloquentThemeRepository extends EloquentBaseRepository implements ThemeRepository {}
