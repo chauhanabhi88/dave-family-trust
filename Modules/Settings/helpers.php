@@ -4,7 +4,10 @@ use Modules\Settings\Repositories\SettingsRepository;
 
 if(!function_exists('settings'))
 {
-    function settings($module, $param = NULL)
+    /**
+     * Read a module's settings: the whole array, or one key (falling back to $default when it is not set).
+     */
+    function settings($module, $param = NULL, $default = NULL)
     {
         $settings = app(SettingsRepository::class);
         $settings = $settings->getModuleSettings($module);
@@ -13,8 +16,10 @@ if(!function_exists('settings'))
             if(!$param){
                 return $settingData;
             }
-            
-            return isset($settingData[$param]) ? $settingData[$param] : NULL;
+
+            return isset($settingData[$param]) ? $settingData[$param] : $default;
         }
+
+        return $param ? $default : NULL;
     }
 }
