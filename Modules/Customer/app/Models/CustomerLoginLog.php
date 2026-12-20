@@ -11,6 +11,6 @@ class CustomerLoginLog extends Model
     
     protected $table = 'customer_login_log';
 
-    protected $fillable = ['customer_id','action','ip_address'];
+    protected $fillable = ['customer_id','action','ip_address','device','app_version'];
 
 }

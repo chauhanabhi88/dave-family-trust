@@ -30,12 +30,25 @@ class CustomerFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'contact_number' => fake()->numerify('9#########'),
             'status' => config('core.enabled'),
+            'is_new' => config('customer.is_new.no'),
         ];
     }
 
     public function unverified(): static
     {
         return $this->state(fn () => ['email_verified_at' => null]);
+    }
+
+    /**
+     * A frontend signup that has not been verified or approved yet.
+     */
+    public function newSignup(): static
+    {
+        return $this->state(fn () => [
+            'status' => config('core.disabled'),
+            'is_new' => config('customer.is_new.yes'),
+            'email_verified_at' => null,
+        ]);
     }
 
     public function disabled(): static

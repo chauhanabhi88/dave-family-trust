@@ -13,14 +13,14 @@ class ChangePasswordRequest extends FormRequest
      */
     public function rules()
     {
-        $minPasswordLength = settings('customer', 'min_password_length');
+        $minPasswordLength = (int) settings('customer', 'min_password_length', 8) ?: 8;
         return [
 
             'password' => [
                 'required',
                 'confirmed',
                 'min:' . $minPasswordLength,             // must be at least 10 characters in length
-                'max:' .  settings('customer', 'max_password_length'),
+                'max:' . ((int) settings('customer', 'max_password_length', 64) ?: 64),
                 'regex:/[a-z]/',      // must contain at least one lowercase letter
                 'regex:/[A-Z]/',      // must contain at least one uppercase letter
                 'regex:/[0-9]/',      // must contain at least one digit

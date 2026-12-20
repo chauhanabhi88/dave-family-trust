@@ -133,7 +133,15 @@
         "no_address" => "No address found, create one.",
         "contact_number_minlength" => "Contact number should be minmum 6 characters.",
         "soft_delete_email_msg" => "Account with this email address is disabled currently. Please contact administrator.",
-        "soft_delete_email_exist" => "This account is  temporary deleted,  if you want to activate this account then please restore this account."
+        "soft_delete_email_exist" => "This account is  temporary deleted,  if you want to activate this account then please restore this account.",
+        "too_many_attempts" => "Too many login attempts. Please try again in :minutes minute(s).",
+        "not_verified" => "Please verify your email address first. We have sent you the verification link again.",
+        "awaiting_approval" => "Your registration is awaiting approval by the Trust. We will email you once it is approved.",
+        "registration_rejected" => "Your registration was not approved. Please contact the Trust.",
+        "account_deactivated" => "Your account has been deactivated. Please contact the Trust.",
+        "registration_submitted" => "Thank you for registering. Please check your email to verify your address; your registration will then be reviewed by the Trust.",
+        "email_verified_pending_approval" => "Email verified. Your registration is now with the Trust for approval.",
+        "approve_in_queue" => "This member's registration must be approved in the Approval Queue first."
     ],
     "settings" => [
         "customer" => "Member Settings",

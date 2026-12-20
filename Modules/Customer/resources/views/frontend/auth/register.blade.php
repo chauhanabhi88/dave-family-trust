@@ -23,7 +23,7 @@ $viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'vi
             <div class="form-box">
                 <div class="form-box-wrapper">
                     
-                    {{ formStart(null,"" ,'customer.signup' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'register_form'])}}
+                    {{ formStart(null,"" ,'customer.signuppost' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'register_form'])}}
 
                     <div class="input-field">
                         {!! normalInputOfType("email", "email", "customer::customer.labels.email_address", $errors, null, ["class" => "required", 'hide_label' => true ]) !!}
@@ -66,6 +66,10 @@ $viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'vi
                     </div>
                     <div class="input-field">
                         {!! normalText("contact_number", "customer::customer.labels.contact_number", $errors, null, ["class" => "required", "hide_label" => true ]) !!}
+                    </div>
+                    @include('core::partials.honeypot')
+                    <div class="input-field">
+                        @include('core::partials.captcha', ['form' => 'register'])
                     </div>
                     <div class="input-field">
                         <button type="submit" class="yellow-btn no-shadow">{{ trans("customer::customer.labels.sign_up") }}</button>

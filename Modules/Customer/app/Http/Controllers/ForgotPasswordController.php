@@ -2,9 +2,11 @@
 
 namespace Modules\Customer\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Password;
+use Modules\Core\Rules\Captcha;
+use Modules\Core\Rules\Honeypot;
 
 class ForgotPasswordController extends Controller
 {
@@ -40,6 +42,8 @@ class ForgotPasswordController extends Controller
     {
         $request->validate([
             'email' => ['required', 'email'],
+            'captcha' => Captcha::rules('forgot'),
+            'website_url' => [new Honeypot],
         ]);
 
         // We will send the password reset link to this user. Once we have attempted
@@ -61,7 +65,8 @@ class ForgotPasswordController extends Controller
 
     protected function sendResetLinkFailedResponse(Request $request, $response)
     {
-        return back()->with("success", trans("customer::customer.messages.mail_sent_error"));
+        // Same answer as for a known address, so the form never reveals who is registered.
+        return back()->with("success", trans("customer::customer.messages.mail_sent_success"));
     }
 
     /**
