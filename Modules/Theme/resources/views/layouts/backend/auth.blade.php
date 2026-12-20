@@ -20,6 +20,18 @@
 
 <body class="login-page">
     <div id="app" class="container-scroller">
+        @php
+            try {
+                $adminLogo = \Modules\Theme\Support\SiteLayoutData::logoUrl();
+            } catch (\Throwable $e) {
+                $adminLogo = null;
+            }
+        @endphp
+        @if ($adminLogo)
+            <div style="position:absolute;top:24px;left:0;right:0;text-align:center;z-index:1;">
+                <img src="{{ $adminLogo }}" alt="" style="max-height:72px;max-width:240px;">
+            </div>
+        @endif
         @yield('content')
     </div>
 

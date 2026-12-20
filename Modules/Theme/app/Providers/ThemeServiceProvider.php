@@ -2,7 +2,12 @@
 
 namespace Modules\Theme\Providers;
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Modules\Theme\Models\Theme;
+use Modules\Theme\Repositories\Cache\CacheThemeDecorator;
+use Modules\Theme\Repositories\Eloquent\EloquentThemeRepository;
 
 class ThemeServiceProvider extends ServiceProvider
 {
@@ -24,7 +29,9 @@ class ThemeServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->registerBindings();
-        $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
+        $this->registerFrontendComponents();
+        $this->registerStyleguide();
+        $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
     }
 
     /**
@@ -60,13 +67,13 @@ class ThemeServiceProvider extends ServiceProvider
     public function registerViews()
     {
         $viewPath = resource_path('views/modules/theme');
-        
+
         $sourcePath = __DIR__.'/../../resources/views';
-        
+
         $this->publishes([
-            $sourcePath => $viewPath
-        ],'views');
-        
+            $sourcePath => $viewPath,
+        ], 'views');
+
         $this->loadViewsFrom(array_map(function ($path) {
             return $path;
         }, [$sourcePath]), 'theme');
@@ -84,8 +91,28 @@ class ThemeServiceProvider extends ServiceProvider
         if (is_dir($langPath)) {
             $this->loadTranslationsFrom($langPath, 'theme');
         } else {
-            $this->loadTranslationsFrom(__DIR__ .'/../../resources/lang', 'theme');
+            $this->loadTranslationsFrom(__DIR__.'/../../resources/lang', 'theme');
         }
+    }
+
+    /**
+     * Anonymous Blade components used as <x-theme::frontend.page-header> and so on.
+     */
+    protected function registerFrontendComponents(): void
+    {
+        Blade::anonymousComponentPath(__DIR__.'/../../resources/views/components', 'theme');
+    }
+
+    /**
+     * A page that shows every frontend component. Local development only.
+     */
+    protected function registerStyleguide(): void
+    {
+        if (! $this->app->isLocal() || $this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware('web')->get('/_styleguide', fn () => view('theme::frontend.styleguide'))->name('theme.styleguide');
     }
 
     private function registerBindings()
@@ -93,17 +120,16 @@ class ThemeServiceProvider extends ServiceProvider
         $this->app->bind(
             'Modules\Theme\Repositories\ThemeRepository',
             function () {
-                $repository = new \Modules\Theme\Repositories\Eloquent\EloquentThemeRepository(new \Modules\Theme\Models\Theme());
+                $repository = new EloquentThemeRepository(new Theme);
 
-                if (! getModule("theme", "cache")) {
+                if (! getModule('theme', 'cache')) {
                     return $repository;
                 }
 
-                return new \Modules\Theme\Repositories\Cache\CacheThemeDecorator($repository);
+                return new CacheThemeDecorator($repository);
             }
         );
     }
-
 
     /**
      * Get the services provided by the provider.

@@ -6,8 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Theme extends Model
 {
-
-	protected $table = 'themes';
+    protected $table = 'themes';
 
     /**
      * The attributes that are mass assignable.
@@ -15,7 +14,7 @@ class Theme extends Model
      * @var array
      */
     protected $fillable = [
-        'setting'
+        'setting',
     ];
 
     /**
@@ -34,26 +33,26 @@ class Theme extends Model
     protected $casts = [
     ];
 
-    //Please Don't remove below Line
-    //AppendFunctionHere
+    // Please Don't remove below Line
+    // AppendFunctionHere
 
     public function getPermissions()
     {
         $permissions = $this->role->permissions;
-        if($permissions) {
+        if ($permissions) {
             return json_decode($permissions, true);
         }
+
         return [];
     }
 
     public function hasPermission($permission)
     {
         $permissions = $this->getPermissions();
-        if(array_key_exists($permission, $permissions)) {
+        if (array_key_exists($permission, $permissions)) {
             return true;
         }
+
         return false;
     }
-
 }
-
