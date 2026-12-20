@@ -25,7 +25,7 @@ class MailServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->registerBindings();
-        $this->loadMigrationsFrom(__DIR__ . '/../../database/Migrations');
+        $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
     }
     private function registerBindings()
     {
