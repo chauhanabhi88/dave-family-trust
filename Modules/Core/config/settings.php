@@ -103,6 +103,38 @@ return [
             'storage' => 'db',
         ],
     ],
+    'core::core.settings.captcha' => [
+        'captcha_enabled' => [
+            'label' => 'core::core.settings.captcha_enabled',
+            'type' => 'select',
+            'options' => getStatusOption(),
+            'storage' => 'db',
+        ],
+        'captcha_type' => [
+            'label' => 'core::core.settings.captcha_type',
+            'type' => 'select',
+            'options' => [
+                'math' => trans('core::core.settings.captcha_type_math'),
+                'code' => trans('core::core.settings.captcha_type_code'),
+            ],
+            'storage' => 'db',
+            'default' => 'math',
+        ],
+        'captcha_length' => [
+            'label' => 'core::core.settings.captcha_length',
+            'type' => 'number',
+            'default' => '5',
+            'placeholder' => 'core::core.settings.captcha_length',
+            'storage' => 'db',
+        ],
+        'captcha_ttl_minutes' => [
+            'label' => 'core::core.settings.captcha_ttl_minutes',
+            'type' => 'number',
+            'default' => '10',
+            'placeholder' => 'core::core.settings.captcha_ttl_minutes',
+            'storage' => 'db',
+        ],
+    ],
     // 'core::core.settings.email_verification' => [
     //     'email_verification' => [
     //         'label' => 'core::core.settings.email_verification_after_registration',

@@ -40,6 +40,7 @@ use Modules\Core\Console\CustomTranslatableUpdateRequestCommand;
 use Modules\Core\Console\CustomUpdateRequestCommand;
 use Modules\Core\Foundations\AssetsManager as AssetsManagerInterFace;
 use Modules\Core\Foundations\Modules\AssetsManager;
+use Modules\Core\Services\SimpleCaptcha;
 
 class CoreServiceProvider extends ServiceProvider
 {
@@ -67,6 +68,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->registerTranslations();
         $this->registerViews();
         $this->warnOnUnflushableCacheStore();
+        $this->checkCaptchaSupport();
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->commands([
             CronMakeCommand::class,
@@ -110,6 +112,16 @@ class CoreServiceProvider extends ServiceProvider
     }
 
     /**
+     * Log once at boot when the GD extension the captcha needs is missing.
+     */
+    protected function checkCaptchaSupport(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            $this->app->make(SimpleCaptcha::class)->isAvailable();
+        }
+    }
+
+    /**
      * Register the filters.
      *
      * @return void
@@ -146,6 +158,7 @@ class CoreServiceProvider extends ServiceProvider
         $this->app->singleton(AssetsManagerInterFace::class, function () {
             return new AssetsManager;
         });
+        $this->app->singleton(SimpleCaptcha::class);
         $this->app->register(RouteServiceProvider::class);
         $this->registerCacheStore();
     }

@@ -4,6 +4,7 @@ namespace Modules\Core\Repositories\Cache;
 
 use Illuminate\Cache\Repository;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Modules\Core\Cache\Concerns\FlushesEntityCache;
 use Modules\Core\Repositories\BaseRepository;
 
@@ -445,6 +446,16 @@ abstract class BaseCacheDecorator implements BaseRepository
     public function uploadImage($request)
     {
         return $this->repository->uploadImage($request);
+    }
+
+    public function storeImage(UploadedFile $file, string $folder, array $options = [], ?string $disk = null)
+    {
+        return $this->repository->storeImage($file, $folder, $options, $disk);
+    }
+
+    public function uploadPdf(UploadedFile $file, string $folder, string $disk = 'public')
+    {
+        return $this->repository->uploadPdf($file, $folder, $disk);
     }
 
     public function uploadMultipleImage($request)

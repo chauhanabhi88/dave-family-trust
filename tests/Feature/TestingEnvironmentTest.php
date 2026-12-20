@@ -5,9 +5,9 @@
  * reading the dev config cache and therefore writing to the real database.
  */
 
-it('runs against in-memory sqlite, never the dev database', function () {
-    expect(config('database.default'))->toBe('sqlite')
-        ->and(config('database.connections.sqlite.database'))->toBe(':memory:');
+it('runs against the dedicated testing database, never the dev database', function () {
+    expect(config('database.default'))->toBe('mysql')
+        ->and(config('database.connections.mysql.database'))->toBe('trust_testing');
 });
 
 it('ignores the dev config and route caches', function () {

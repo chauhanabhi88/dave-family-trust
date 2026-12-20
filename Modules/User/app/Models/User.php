@@ -2,7 +2,9 @@
 
 namespace Modules\User\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\Role\Models\Role;
+use Modules\User\Database\Factories\AdminFactory;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Notifications\Notifiable;
@@ -12,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, SoftDeletes, Notifiable;
+    use HasApiTokens, HasFactory, SoftDeletes, Notifiable;
 
     protected $table = 'admin';
 
@@ -52,6 +54,11 @@ class User extends Authenticatable
     //Please Don't remove below Line
     //AppendFunctionHere
 
+
+    protected static function newFactory(): AdminFactory
+    {
+        return AdminFactory::new();
+    }
 
     public function role()
     {

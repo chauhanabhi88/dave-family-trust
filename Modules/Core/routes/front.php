@@ -11,14 +11,19 @@
 |
 */
 
-if(config('core.translation')) {
+if (config('core.translation')) {
     Route::get('/', function () {
         return redirect(app()->getLocale());
     });
 }
 
-
 Route::post('/set-currency', [
     'as' => 'front.setcurrency',
     'uses' => 'FrontendController@setCurrency',
 ]);
+
+Route::get('/captcha/{form}.png', [
+    'as' => 'core.captcha.image',
+    'uses' => 'CaptchaController@image',
+    'middleware' => 'throttle:30,1',
+])->where('form', '[a-z_]+');
