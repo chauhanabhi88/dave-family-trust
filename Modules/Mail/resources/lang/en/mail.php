@@ -16,6 +16,10 @@
         "mail_info" => "Mail Information"
     ],
     "labels" => [
+        "placeholders_title" => "Placeholders you can use in this template",
+        "placeholders_help" => "Type a placeholder exactly as shown, including the ## marks. A placeholder with no value shows as a dash.",
+        "placeholders_global" => "Available in every template",
+        "placeholders_none" => "This template has no placeholders of its own.",
         "list" => "List",
         "filters" => "Filters",
         "create" => "Create",
