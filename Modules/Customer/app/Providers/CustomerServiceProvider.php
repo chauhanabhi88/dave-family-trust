@@ -3,6 +3,12 @@
 namespace Modules\Customer\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Modules\Customer\Contracts\LoginGate;
+use Modules\Customer\Contracts\RegistrationExtension;
+use Modules\Customer\Contracts\StatusChangeGuard;
+use Modules\Customer\Support\AllowAllStatusChangeGuard;
+use Modules\Customer\Support\NullRegistrationExtension;
+use Modules\Customer\Support\StatusLoginGate;
 use Modules\Customer\Http\Middleware\Backend;
 use Modules\Customer\Sidebar\MenuSidebar;
 
@@ -26,7 +32,7 @@ class CustomerServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->registerBindings();
-        $this->loadMigrationsFrom(__DIR__ . '/../../database/Migrations');
+        $this->loadMigrationsFrom(__DIR__ . '/../../database/migrations');
     }
 
 
@@ -104,6 +110,11 @@ class CustomerServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->register(RouteServiceProvider::class);
+
+        // Defaults; the Member module rebinds these to add the approval gate.
+        $this->app->bindIf(LoginGate::class, StatusLoginGate::class);
+        $this->app->bindIf(RegistrationExtension::class, NullRegistrationExtension::class);
+        $this->app->bindIf(StatusChangeGuard::class, AllowAllStatusChangeGuard::class);
     }
 
     /**

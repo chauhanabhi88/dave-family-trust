@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Role\Models\Role;
+use Modules\Customer\Contracts\LoginGate;
 use Modules\Customer\Database\Factories\CustomerFactory;
 use Modules\Customer\Emails\ResetPasswordMail;
 
@@ -54,6 +55,16 @@ class Customer extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Passport password grant lookup: only members the login gate allows can get a token.
+     */
+    public function findForPassport(string $username): ?self
+    {
+        $customer = static::where('email', $username)->first();
+
+        return $customer && app(LoginGate::class)->allows($customer) ? $customer : null;
+    }
 
     protected static function newFactory(): CustomerFactory
     {

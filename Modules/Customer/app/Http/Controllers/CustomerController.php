@@ -124,7 +124,8 @@ class CustomerController extends FrontendController
                 $params = $this->customer->setUploadParams($imageUploadParams)->uploadImage($request);
                 $params['profile_picture'] = $params['profile_picture'];
             }
-            $this->customer->update($customer, $params);
+            // Account state must never be set from a member-side form.
+            $this->customer->update($customer, \Illuminate\Support\Arr::except($params, ['status', 'is_new', 'email_verified_at', 'password', 'remember_token', 'signup_type']));
 
             return redirect()->route('customer.myaccount', updateUrlParams(['type' => config('core.route_type')]))->with('success', trans('customer::customer.messages.updated_success'));
         } catch (\Throwable $e) {
@@ -163,10 +164,8 @@ class CustomerController extends FrontendController
                 if (password_verify($params['password'], $customer->password)) {
                     return redirect()->route('customer.change-password', updateUrlParams(['type' => config('core.route_type')]))->with('error', trans('customer::customer.messages.password_exist'));
                 } else {
-                    if (isset($params['password']) && $params['password']) {
-                        $params['password'] = Hash::make($params['password']);
-                    }
-                    $this->customer->update($customer, $params);
+                    // Only the password changes here; nothing else the form posts may be written.
+                    $this->customer->update($customer, ['password' => Hash::make($params['password'])]);
 
                     return redirect()->route('customer.change-password', updateUrlParams(['type' => config('core.route_type')]))->with('success', trans('customer::customer.messages.password_update'));
                 }

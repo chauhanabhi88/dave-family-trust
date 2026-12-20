@@ -23,6 +23,10 @@
                         {!! normalInputOfType("email", '','',$errors,'', ["placeholder" => trans("customer::customer.labels.email_address"), "class" => "required $class"]); !!}
                         {!! $errors->first("email", '<label id="email-error" class="error" for="email">:message</label>'); !!}
                     </div>
+                    @include('core::partials.honeypot')
+                    <div class="input-field">
+                        @include('core::partials.captcha', ['form' => 'forgot'])
+                    </div>
                     <div class="input-field">
                         <button type="submit" class="yellow-btn no-shadow">{{ trans("customer::customer.labels.send_mail") }}</button>
                     </div>

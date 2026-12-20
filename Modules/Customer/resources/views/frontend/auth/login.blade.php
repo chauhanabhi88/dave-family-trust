@@ -16,12 +16,12 @@ $viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'vi
             <div class="col-lg-4 mx-auto">
                 <div class="auto-form-wrapper">
                 
-                {{ formStart(null,"" ,'customer.login' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'login_form'])}}
+                {{ formStart(null,"" ,'customer.loginpost' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'login_form'])}}
                         <div class="form-group">
                             <label class="label">Email</label>
                             <div class="input-group">
                                 @php $className = $errors->has('email') ? ' is-invalid' : ''; @endphp
-                                <input type="email" id="email" class="form-control {{ $className }}" name="email" placeholder="{{ trans('customer::customer.labels.email') }}">
+                                <input type="email" id="email" class="form-control {{ $className }}" name="email" value="{{ old('email') }}" placeholder="{{ trans('customer::customer.labels.email') }}">
                                 <div class="input-group-append">
                                     <div class="input-group-text">
                                         <span class="fas fa-fw fa-envelope"></span>

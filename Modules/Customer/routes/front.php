@@ -36,10 +36,15 @@ Route::prefix('customer')->group(function() {
     Route::post('/signup', [
         'as' => 'customer.signuppost',
         'uses' => 'RegisterController@postRegister',
+        'middleware' => 'throttle:5,1',
     ]);
-    Route::get('/logout', [
+    Route::post('/logout', [
         'as' => 'customer.logout',
         'uses' => 'LoginController@logout',
+    ]);
+    // Old GET links only land on My Account; they never log anyone out.
+    Route::get('/logout', [
+        'uses' => 'LoginController@logoutRedirect',
     ]);
 
     /**
@@ -52,7 +57,8 @@ Route::prefix('customer')->group(function() {
 
     Route::post('/forgot', [
         'as'   => 'customer.forgot.post',
-        'uses' => 'ForgotPasswordController@sendResetLinkEmail'
+        'uses' => 'ForgotPasswordController@sendResetLinkEmail',
+        'middleware' => 'throttle:5,1',
     ]);
 
     Route::get('/reset/{token}/{email}', [
@@ -97,7 +103,7 @@ Route::prefix('customer')->group(function() {
     Route::post('/update-password',[
         'as' => 'customer.update-password',
         'uses' => 'CustomerController@updatePassword',
-        //'middleware' => 'auth:customer'
+        'middleware' => 'auth:customer'
     ]);
 
 

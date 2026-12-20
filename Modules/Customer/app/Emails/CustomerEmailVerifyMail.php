@@ -45,7 +45,7 @@ class CustomerEmailVerifyMail extends Mailable
 
                 if(isset($mailTemplate) && !empty($mailTemplate)){
                     $body = $mailTemplate->setMailParams([
-                        'link' => route('customer.email.verification', updateUrlParams([encrypt_It($customer->id)])),
+                        'link' => route('customer.email.verification', updateUrlParams([strtr(encrypt_It($customer->id), '+/=', '-_~')])),
                         'customer_name'=> $customer->first_name.' '.$customer->last_name,
                     ])->getContent();
 

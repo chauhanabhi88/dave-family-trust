@@ -37,7 +37,7 @@ class EloquentCustomerRepository extends EloquentBaseRepository implements Custo
             ]
         ];
 
-        if((settings('core', 'email_verification') == config('core.yes'))) {
+        if((settings('customer', 'email_verification') == config('core.yes'))) {
             $emailVerify = [
                 [
                     "title" => trans("customer::customer.titles.email_verified"),
@@ -189,8 +189,8 @@ class EloquentCustomerRepository extends EloquentBaseRepository implements Custo
     }
 
     public function getLoginUserInfo() {
-        if(auth()->guard('customers')->check()) {
-            $id = Auth::guard('customers')->user()->id;
+        if(auth()->guard('customer')->check()) {
+            $id = Auth::guard('customer')->user()->id;
             $collection = $this->allWithBuilder();
             $data = $collection->find($id);
         }else{

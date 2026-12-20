@@ -10,6 +10,7 @@ use Modules\Core\Http\Controllers\BackendController;
 use Modules\Customer\Http\Requests\CreateRequest;
 use Modules\Customer\Http\Requests\CustomerAddressRequest;
 use Modules\Customer\Http\Requests\UpdateRequest;
+use Modules\Customer\Contracts\StatusChangeGuard;
 use Modules\Customer\Models\Customer;
 use Modules\Customer\Models\CustomerAddress;
 use Modules\Customer\Repositories\CustomerRepository;
@@ -163,6 +164,7 @@ class CustomerController extends BackendController
             $params['customer']['status'] = (isset($params['customer']['status'])) ? config('core.enabled') : config('core.disabled');
 
             $customer = $this->customer->create($params['customer']);
+            $blockedEnable = $this->blockUnapprovedEnable($customer);
 
             if (isset($customer) && ! empty($customer)) {
                 $customerId = $customer->id;
@@ -173,11 +175,12 @@ class CustomerController extends BackendController
                 $customerAddress->create($addressArray);
             }
 
+            $createdMessage = $blockedEnable ? trans('customer::customer.messages.approve_in_queue') : trans('customer::customer.messages.created_success');
             if (isset($params['snc']) && $params['snc']) {
-                return redirect()->route('admin.customer.edit', updateUrlParams([$customer->id]))->with('success', trans('customer::customer.messages.created_success'));
+                return redirect()->route('admin.customer.edit', updateUrlParams([$customer->id]))->with($blockedEnable ? 'warning' : 'success', $createdMessage);
             }
 
-            return redirect()->route('admin.customer.index', updateUrlParams())->with('success', trans('customer::customer.messages.created_success'));
+            return redirect()->route('admin.customer.index', updateUrlParams())->with($blockedEnable ? 'warning' : 'success', $createdMessage);
         } catch (\Throwable $e) {
             return redirect()->route('admin.customer.create', updateUrlParams())->with('error', $e->getMessage());
         }
@@ -335,11 +338,13 @@ class CustomerController extends BackendController
                 $params['customer']['profile_picture'] = $imageParams['profile_picture'];
             }
             $this->customer->update($customer, $params['customer']);
+            $blockedEnable = $this->blockUnapprovedEnable($customer->fresh());
+            $successMessage = $blockedEnable ? trans('customer::customer.messages.approve_in_queue') : trans('customer::customer.messages.updated_success');
             if (isset($params['snc']) && $params['snc']) {
-                return redirect()->route('admin.customer.edit', updateUrlParams([$id]))->withInput(['tab' => '#custom-tabs-three-address-tab'])->with('success', trans('customer::customer.messages.updated_success'));
+                return redirect()->route('admin.customer.edit', updateUrlParams([$id]))->withInput(['tab' => '#custom-tabs-three-address-tab'])->with($blockedEnable ? 'warning' : 'success', $successMessage);
             }
 
-            return redirect()->route('admin.customer.index', updateUrlParams())->with('success', trans('customer::customer.messages.updated_success'));
+            return redirect()->route('admin.customer.index', updateUrlParams())->with($blockedEnable ? 'warning' : 'success', $successMessage);
         } catch (\Throwable $e) {
             if (empty($id)) {
                 return redirect()->route('admin.customer.index', updateUrlParams())->with('error', $e->getMessage());
@@ -395,13 +400,33 @@ class CustomerController extends BackendController
             $status = ($status == config('core.enabled')) ? config('core.enabled') : config('core.disabled');
             $params = ['status' => $status];
             $this->customer->update($customerRow, $params);
+            $blockedEnable = $this->blockUnapprovedEnable($customerRow->fresh());
         }
         $gridRequest = new Request;
         $gridRequest->merge([
             'active_menu_id' => $request->get('active_menu_id'),
-            'message' => trans('core::core.messages.status_change_success'),
+            'message' => ! empty($blockedEnable) ? trans('customer::customer.messages.approve_in_queue') : trans('core::core.messages.status_change_success'),
         ]);
 
         return $this->filters($gridRequest);
+    }
+
+    /**
+     * A member whose registration has not been approved must not be enabled from this legacy screen.
+     * Returns true when the status was forced back to disabled.
+     */
+    private function blockUnapprovedEnable(?Customer $customer): bool
+    {
+        if (! $customer || (int) $customer->status !== (int) config('core.enabled')) {
+            return false;
+        }
+
+        if (app(StatusChangeGuard::class)->canEnable($customer)) {
+            return false;
+        }
+
+        $customer->forceFill(['status' => config('core.disabled')])->save();
+
+        return true;
     }
 }
