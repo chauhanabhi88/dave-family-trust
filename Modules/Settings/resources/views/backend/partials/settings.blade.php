@@ -88,6 +88,38 @@ $moduleName = str_replace(" ", "_", $group);
                                         : ""
                                 ]
                             )}}
+
+                            @elseif($item['type'] == "textarea")
+                            {{ normalTextarea(sprintf("%s[%s][%s]", $storage, $module->getLowerName(), $fieldName),$item['label'],$errors, $value, [
+                                "class" => "form-control",
+                                "rows" => $item['rows'] ?? 3,
+                                "placeholder" => isset($item['placeholder']) ? trans($item['placeholder']) : null,
+                                "hide_label" => true,
+                            ])}}
+                            @if (!empty($item['comment']))
+                            <span class="setting_comment">{{ trans($item['comment']) }}</span>
+                            @endif
+
+                            @elseif($item['type'] == "image")
+                            <div class="setting-image-field">
+                                @if (!empty($value))
+                                <div class="mb-2">
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($value) }}" alt="" style="max-height: 80px; max-width: 100%;">
+                                </div>
+                                @else
+                                <p class="text-muted mb-2">{{ trans('settings::settings.labels.no_image') }}</p>
+                                @endif
+                                <input type="file" class="form-control-file" name="db_file[{{ $module->getLowerName() }}][{{ $fieldName }}]" accept="{{ isset($item['mimes']) ? collect(explode(',', $item['mimes']))->map(fn ($ext) => '.'.trim($ext))->implode(',') : 'image/*' }}">
+                                @if (!empty($value))
+                                <label class="mt-2 mb-0">
+                                    <input type="checkbox" name="db_remove[{{ $module->getLowerName() }}][{{ $fieldName }}]" value="1">
+                                    {{ trans('settings::settings.labels.remove_image') }}
+                                </label>
+                                @endif
+                                @if (!empty($item['help']))
+                                <span class="setting_comment d-block">{{ trans($item['help']) }}</span>
+                                @endif
+                            </div>
                         @endif
 
 

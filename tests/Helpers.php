@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Modules\Customer\Models\Customer;
 use Modules\Settings\Models\Settings;
 use Modules\User\Models\User;
+use Nwidart\Modules\Contracts\RepositoryInterface;
+use Nwidart\Modules\Laravel\Module;
 
 /**
  * Sign in as a backend (admin) user.
@@ -68,4 +70,27 @@ function setModuleSettings(string $module, array $values): void
     $current = $row->exists ? (json_decode((string) $row->value, true) ?: []) : [];
     $row->value = json_encode(array_merge($current, $values));
     $row->save();
+}
+
+/**
+ * Point the settings screens at a throwaway module whose config/settings.php holds the given groups.
+ *
+ * @param  array<string, array<string, array<string, mixed>>>  $groups
+ */
+function fakeSettingsModule(string $name, array $groups): void
+{
+    $dir = sys_get_temp_dir().'/trust-settings-'.$name.'-'.uniqid();
+    mkdir($dir.'/config', 0777, true);
+    file_put_contents($dir.'/config/settings.php', '<?php return '.var_export($groups, true).';');
+
+    $module = new Module(app(), $name, $dir);
+
+    $real = app(RepositoryInterface::class);
+
+    test()->mock(RepositoryInterface::class, function ($mock) use ($module, $real) {
+        $mock->shouldReceive('find')->andReturnUsing(
+            fn ($requested) => strtolower($requested) === $module->getLowerName() ? $module : $real->find($requested)
+        );
+        $mock->shouldReceive('all')->andReturn([$module]);
+    });
 }
