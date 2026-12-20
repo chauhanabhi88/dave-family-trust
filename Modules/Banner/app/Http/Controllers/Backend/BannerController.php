@@ -3,13 +3,18 @@
 namespace Modules\Banner\Http\Controllers\Backend;
 
 use Config;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\Banner\Http\Requests\Banner\CreateRequest;
 use Modules\Banner\Http\Requests\Banner\UpdateRequest;
 use Modules\Banner\Models\Banner;
+use Modules\Banner\Models\BannerGroup;
 use Modules\Banner\Repositories\BannerGroupRepository;
 use Modules\Banner\Repositories\BannerRepository;
+use Modules\Banner\Support\HomeSlider;
 use Modules\Core\Http\Controllers\BackendController;
 
 class BannerController extends BackendController
@@ -139,7 +144,10 @@ class BannerController extends BackendController
                 $formData['is_featured'] = config('core.no');
             }
 
-            if ($request->file('image')) {
+            if ($request->file('image') && HomeSlider::isGroup($request->input('group_id'))) {
+                $formData['image'] = $this->storeHomeSliderImage($request->file('image'));
+                $banner = $this->banner->create($formData);
+            } elseif ($request->file('image')) {
                 $imageUploadParams = [
 
                     'module_name' => Config::get('banner.name'),
@@ -227,7 +235,11 @@ class BannerController extends BackendController
                 $params['image'] = null;
             }
             $request->merge($params);
-            if ($request->file('image')) {
+            if ($request->file('image') && HomeSlider::isGroup($request->input('group_id'))) {
+                $this->deleteStoredImage($banner->image);
+                $params['image'] = $this->storeHomeSliderImage($request->file('image'));
+                $banner = $this->banner->update($banner, $params);
+            } elseif ($request->file('image')) {
                 $imageUploadParams = [
                     'module_name' => strtolower(Config::get('banner.name')),
                     'dbfield' => 'image',
@@ -291,6 +303,60 @@ class BannerController extends BackendController
         } catch (\Throwable $e) {
             return redirect()->route('admin.banner.index', updateUrlParams())->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Store a home-slider image fitted to 1920x900 (with a 600x282 thumbnail) and return the file name.
+     */
+    private function storeHomeSliderImage(UploadedFile $file): string
+    {
+        $stored = $this->banner->storeImage($file, strtolower(Config::get('banner.name')), HomeSlider::IMAGE_OPTIONS);
+
+        return basename($stored['path']);
+    }
+
+    private function deleteStoredImage(?string $fileName): void
+    {
+        if (! $fileName) {
+            return;
+        }
+
+        $folder = strtolower(Config::get('banner.name'));
+        Storage::disk(getStorageDisk())->delete([$folder.'/'.$fileName, $folder.'/thumbnails/'.$fileName]);
+    }
+
+    public function sort(Request $request)
+    {
+        try {
+            $items = Banner::where('group_id', $this->homeSliderGroupId())
+                ->orderBy('sort_order')->orderBy('id')->with('translations')->get()
+                ->map(fn (Banner $banner) => [
+                    'id' => $banner->id,
+                    'label' => $banner->translations->firstWhere('locale', app()->getLocale())?->title ?: $banner->code,
+                ]);
+
+            return view('banner::backend.banner.sort', compact('items'));
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.banner.index', updateUrlParams())->with('error', $e->getMessage());
+        }
+    }
+
+    public function saveSort(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['order' => 'required|array|min:1', 'order.*' => 'integer']);
+
+        try {
+            $this->banner->reorder($validated['order'], ['group_id' => $this->homeSliderGroupId()]);
+
+            return response()->json(['type' => 'success', 'message' => trans('banner::banner.messages.sorted_success')]);
+        } catch (\Throwable $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    private function homeSliderGroupId(): ?int
+    {
+        return BannerGroup::where('code', HomeSlider::GROUP_CODE)->value('id');
     }
 
     public function updateStatus(Request $request)

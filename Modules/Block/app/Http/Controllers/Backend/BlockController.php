@@ -196,6 +196,9 @@ class BlockController extends BackendController
                 }
             }
             $params['is_enabled'] = (isset($params['is_enabled'])) ? config('core.enabled') : config('core.disabled');
+            if ($block->slug === 'home-welcome') {
+                $params['slug'] = $block->slug;
+            }
             $this->block->update($block, $params, ['content']);
             if (isset($params['snc']) && $params['snc']) {
                 return redirect()->route('admin.block.edit', updateUrlParams([$id]))->with('success', trans('block::block.messages.updated_success'));

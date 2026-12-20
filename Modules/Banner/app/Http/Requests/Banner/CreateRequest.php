@@ -4,6 +4,7 @@ namespace Modules\Banner\Http\Requests\Banner;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\Banner\Models\Banner;
+use Modules\Banner\Support\HomeSlider;
 
 class CreateRequest extends FormRequest
 {
@@ -25,6 +26,9 @@ class CreateRequest extends FormRequest
         $rules['code'] = 'required|unique:'.$banner->getTable().',code';
         $rules['image'] = 'mimes:'.$imageTypes.'|required|max:'.$maxUpload;
         $rules['group_id'] = 'required';
+        if (HomeSlider::isGroup($this->input('group_id'))) {
+            $rules['image'] = 'required|image|mimes:jpg,jpeg,png,webp|max:'.HomeSlider::MAX_KB;
+        }
         $rules['sort_order'] = 'required|numeric|min:0';
 
         return $rules;
@@ -59,6 +63,10 @@ class CreateRequest extends FormRequest
         $messages = [];
         $messages['image.mimes'] = trans('core::core.validation-message.image.file-type', ['file_type' => $this->getImageType()]);
         $messages['image.max'] = trans('core::core.validation-message.image.max-size', ['size' => ($this->getMaxUpload() / 1024)]);
+        if (HomeSlider::isGroup($this->input('group_id'))) {
+            $messages['image.mimes'] = trans('core::core.validation-message.image.file-type', ['file_type' => 'jpg, jpeg, png, webp']);
+            $messages['image.max'] = trans('core::core.validation-message.image.max-size', ['size' => HomeSlider::MAX_KB / 1024]);
+        }
         $messages['image.required'] = trans('core::core.validation-message.required', ['field' => 'image']);
 
         return $messages;

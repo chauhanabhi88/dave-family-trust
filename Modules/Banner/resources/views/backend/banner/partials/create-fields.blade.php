@@ -25,6 +25,9 @@ $image_max_size = $maxUploadSize ? $maxUploadSize > $maxUploadServer ? $maxUploa
 $image_extension = config('asgard.banner.config.defualt_image_type') ? (!empty(settings('banner', 'image_type')))?settings('banner', 'image_type'):config('asgard.banner.config.defualt_image_type') : 'jpeg,jpg,png';
 @endphp
 <div class="image-note">
+    <li>{{ trans("banner::banner.help.home_slider_image") }}</li>
+</div>
+<div class="image-note">
     <lh><b>{{trans("core::core.image-note.label")}}</b></lh>
     <li>{{trans("core::core.image-note.max-size",['size'=>$image_max_size])}}</li>
     <li>{{trans("core::core.image-note.file-type",['file_type'=>$image_extension])}}</li>

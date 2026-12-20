@@ -6,10 +6,21 @@ use Modules\Banner\Models\Banner as BannerEntity;
 use Modules\Banner\Models\BannerGroupTranslation;
 use Modules\Banner\Models\BannerTranslation;
 use Modules\Banner\Repositories\BannerRepository;
+use Modules\Core\Repositories\Concerns\Reorderable;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
 
 class EloquentBannerRepository extends EloquentBaseRepository implements BannerRepository
 {
+    use Reorderable {
+        reorder as protected reorderRows;
+    }
+
+    public function reorder(array $orderedIds, array $scope = []): void
+    {
+        $this->reorderRows($orderedIds, $scope);
+        $this->flushCacheFor(config('banner.cache.name'));
+    }
+
     public function sortColumns($request)
     {
         $columns = [

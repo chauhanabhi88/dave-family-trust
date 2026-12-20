@@ -13,6 +13,18 @@ class UpdateRequest extends FormRequest
      *
      * @return array
      */
+    /**
+     * The home page looks the welcome block up by its slug, so that slug cannot be changed.
+     */
+    protected function prepareForValidation(): void
+    {
+        $block = Block::find($this->id);
+
+        if ($block && $block->slug === 'home-welcome') {
+            $this->merge(['slug' => $block->slug]);
+        }
+    }
+
     public function rules()
     {
         $block = new Block;

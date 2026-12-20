@@ -1,8 +1,15 @@
 
 {{ normalHidden("mail_confirmation",null , 'package_mail_cancellation_policy' ,["id" => "package_mail_cancellation_policy"])}}
+@php($slugLocked = $block->slug === 'home-welcome')
 <div class="form-group">
     <label for="slug">{{ trans("block::block.labels.slug") }} *</label>
+    @if ($slugLocked)
+        {{ normalText("slug","Slug", $errors,$block->slug,['hide_label' => true , "class" => "form-control required", "readonly" => "readonly", "title" => trans("block::block.messages.slug_locked")])}}
+        <small class="form-text text-muted">{{ trans("block::block.messages.slug_locked") }}</small>
+        <small class="form-text text-muted">{{ trans("block::block.help.home_welcome") }}</small>
+    @else
         {{ normalText("slug","Slug", $errors,$block->slug,['hide_label' => true , "class" => "form-control required", "placeholder" => trans("block::block.labels.slug"),  "data-slug" => "target"])}}
+    @endif
     {!! $errors->first('slug', '<label class="error">:message</label>') !!}
 </div>
 
