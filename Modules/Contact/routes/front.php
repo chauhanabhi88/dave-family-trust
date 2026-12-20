@@ -5,15 +5,24 @@
 | Web Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
+| Loaded by the RouteServiceProvider within the "web" middleware group.
 |
 */
-Route::prefix('contact')->group(function () {
+Route::get('/contact-us', [
+    'as' => 'contact.index',
+    'uses' => 'ContactController@index',
+]);
 
-    Route::get('/info', [
-        'as' => 'contact.index',
-        'uses' => 'ContactController@index',
-    ]);
-});
+Route::post('/contact-us', [
+    'as' => 'contact.store',
+    'uses' => 'ContactController@store',
+    'middleware' => 'throttle:front-forms',
+]);
+
+Route::post('/suggestion', [
+    'as' => 'suggestion.store',
+    'uses' => 'SuggestionController@store',
+    'middleware' => 'throttle:front-forms',
+]);
+
+Route::permanentRedirect('/contact/info', '/contact-us');

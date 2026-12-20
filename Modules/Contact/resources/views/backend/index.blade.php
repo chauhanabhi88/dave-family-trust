@@ -15,6 +15,10 @@
         <div class="col-sm-6 btn-right">
           <div class="float-right">
               @include('core::partials.grid-panel-toggles')
+            @can('admin.contact.mark_read')
+            <button type="button" class="btn btn-secondary btn-fw js-mark-read" data-read="1">{{ trans('contact::contact.labels.mark_read') }}</button>
+            <button type="button" class="btn btn-secondary btn-fw js-mark-read" data-read="2">{{ trans('contact::contact.labels.mark_unread') }}</button>
+            @endcan
             @can('admin.contact.mass_delete')
             <button type="button" class="btn btn-danger btn-fw" id="mass-delete" data-message="{{ trans('core::core.modal.mass-delete-confirmation-message') }}" data-action-target="{{ route('admin.contact.mass_delete', updateUrlParams()) }}">{{ trans('core::core.buttons.delete') }}</button>
             @endcan
@@ -55,5 +59,18 @@
     });
 
   });
+</script>
+@endpush
+
+@push('js-stack')
+<script type="text/javascript">
+    jQuery(function () {
+        jQuery('.js-mark-read').on('click', function () {
+            var ids = jQuery('.select-item:checked').map(function () { return jQuery(this).data('id'); }).get();
+            if (!ids.length) { return; }
+            jQuery.post('{{ route("admin.contact.mark_read", updateUrlParams()) }}', { ids: ids, read: jQuery(this).data('read'), _token: '{{ csrf_token() }}' })
+                .done(function () { window.location.reload(); });
+        });
+    });
 </script>
 @endpush

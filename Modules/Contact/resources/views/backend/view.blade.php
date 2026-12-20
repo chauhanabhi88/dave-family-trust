@@ -33,6 +33,12 @@
           {{ normalText("contact[contact_number]", "contact::contact.labels.contact_number", $errors,$contact->contact_number,['readonly'=>'readonly' ])}}
 
           {{ normalTextarea("contact[content]","contact::contact.labels.content", $errors,$contact->content,['readonly'=>'readonly' ])}}
+
+          <p class="text-muted mt-3">
+            {{ trans('contact::contact.labels.received_at') }}: {{ getFormatedDate($contact->created_at, getGridDateFormat()) }}
+            @if($contact->ip_address) &middot; {{ trans('contact::contact.labels.ip_address') }}: {{ $contact->ip_address }} @endif
+            @if($contact->read_at) &middot; {{ trans('contact::contact.labels.read_at') }}: {{ getFormatedDate($contact->read_at, getGridDateFormat()) }} @endif
+          </p>
         </div>
       </div>
     </div>

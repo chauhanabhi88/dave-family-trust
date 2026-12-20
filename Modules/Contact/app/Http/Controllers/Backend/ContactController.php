@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Modules\Contact\Http\Requests\CreateRequest;
 use Modules\Contact\Http\Requests\UpdateRequest;
+use Modules\Contact\Models\Contact;
 use Modules\Contact\Repositories\ContactRepository;
 use Modules\Core\Http\Controllers\BackendController;
 
@@ -35,7 +36,7 @@ class ContactController extends BackendController
                 $perPage = getPerPageForModule(config('contact.name'), $request->get('per_page'));
                 $request->merge(['per_page' => $perPage]);
             }
-            $collection = $this->contact->pagination($request);
+            $collection = $this->contact->pagination($request, ['type' => Contact::TYPE_CONTACT]);
             $filters = $this->contact->getFilters($request);
             $activeMenuId = getActiveMenuId($request);
             $columns = getColumnObject()->getColumns($activeMenuId);
@@ -60,7 +61,7 @@ class ContactController extends BackendController
             }
             setFilterSession(config('contact.name'), $request);
             $filters = $this->contact->getFilters($request);
-            $collection = $this->contact->pagination($request);
+            $collection = $this->contact->pagination($request, ['type' => Contact::TYPE_CONTACT]);
             $activeMenuId = getActiveMenuId($request, 'admin.contact.index');
             $columns = getColumnObject()->getColumns($activeMenuId);
 
@@ -98,8 +99,8 @@ class ContactController extends BackendController
     public function export(Request $request)
     {
         try {
-            $data = $this->contact->export($request);
-            $columnNames = ['name', 'email', 'contact_number', 'created_at'];
+            $data = $this->contact->export($request, ['type' => Contact::TYPE_CONTACT]);
+            $columnNames = ['name', 'email', 'contact_number', 'type', 'is_read', 'created_at', 'content'];
             if (empty($data)) {
                 return $this->contact->exportCsv($columnNames, [], 'ContactEnquiries');
             } else {
@@ -183,6 +184,10 @@ class ContactController extends BackendController
     public function delete(Request $request)
     {
         try {
+            $contact = $this->contact->find($request->id);
+            if (! $contact || (int) $contact->type !== Contact::TYPE_CONTACT) {
+                throw new \Exception(trans('contact::contact.messages.data_invalid'));
+            }
             $this->contact->deleteRecord($request);
 
             return redirect()->route('admin.contact.index', updateUrlParams())->with('success', trans('contact::contact.messages.deleted_success'));
@@ -198,7 +203,7 @@ class ContactController extends BackendController
     public function massDelete(Request $request)
     {
         try {
-            $this->contact->destroyMultiple($request);
+            $this->contact->destroyScoped($request, ['type' => Contact::TYPE_CONTACT]);
 
             return redirect()->route('admin.contact.index', updateUrlParams())->with('success', trans('contact::contact.messages.deleted_success'));
         } catch (\Throwable $e) {
@@ -211,13 +216,39 @@ class ContactController extends BackendController
         try {
             $id = $request->id;
             $contact = $this->contact->find($id);
-            if (! $contact) {
+            if (! $contact || (int) $contact->type !== Contact::TYPE_CONTACT) {
                 throw new \Exception(trans('core::core.messages.not_found'));
+            }
+
+            if ($contact->isUnread()) {
+                $this->contact->markRead([$contact->id], true, (int) $this->getAuthUser()->id, Contact::TYPE_CONTACT);
+                $contact->refresh();
             }
 
             return view('contact::backend.view', compact('contact'));
         } catch (\Throwable $e) {
             return redirect()->route('admin.contact.index', updateUrlParams())->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Mark the selected messages read or unread (`ids[]`, `read` = 1 or 2).
+     */
+    public function markRead(Request $request)
+    {
+        $request->validate(['ids' => 'required|array|min:1', 'ids.*' => 'integer', 'read' => 'required|in:1,2']);
+
+        $count = $this->contact->markRead(
+            $request->input('ids'),
+            (int) $request->input('read') === (int) config('core.yes'),
+            (int) $this->getAuthUser()->id,
+            Contact::TYPE_CONTACT
+        );
+
+        if ($request->expectsJson()) {
+            return response()->json(['type' => 'success', 'count' => $count, 'message' => trans('contact::contact.messages.marked_read')]);
+        }
+
+        return redirect()->route('admin.contact.index', updateUrlParams())->with('success', trans('contact::contact.messages.marked_read'));
     }
 }
