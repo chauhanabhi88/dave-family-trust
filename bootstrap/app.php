@@ -1,14 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Application;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json(['message' => trans('core::core.messages.route_not_found'), 'code' => '404'], 404);
             }
 
-            return response()->view('pages::errors.404')->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            return response()->view('pages::errors.404', [], 404)->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
         });
 
         $exceptions->render(function (MethodNotAllowedHttpException $e, $request) {

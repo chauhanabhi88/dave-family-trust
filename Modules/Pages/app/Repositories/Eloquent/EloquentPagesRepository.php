@@ -3,6 +3,7 @@
 namespace Modules\Pages\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use Modules\Core\Repositories\Concerns\Reorderable;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
 use Modules\Pages\Models\Pages;
 use Modules\Pages\Models\PagesTranslation;
@@ -10,7 +11,17 @@ use Modules\Pages\Repositories\PagesRepository;
 
 class EloquentPagesRepository extends EloquentBaseRepository implements PagesRepository
 {
+    use Reorderable {
+        reorder as protected reorderRows;
+    }
+
     protected $_page = null;
+
+    public function reorder(array $orderedIds, array $scope = []): void
+    {
+        $this->reorderRows($orderedIds, $scope);
+        $this->flushCacheFor(config('pages.name'));
+    }
 
     /**
      * {@inheritdoc}
@@ -78,6 +89,14 @@ class EloquentPagesRepository extends EloquentBaseRepository implements PagesRep
                 'row' => '1',
                 'value' => $request->get('title', getSessionFilter(config('pages.name'), 'title')),
                 'options' => ['placeholder' => trans('pages::pages.titles.title'), 'class' => 'form-control'],
+            ],
+            [
+                'type' => 'select',
+                'row' => '1',
+                'name' => 'page_type',
+                'value' => $request->get('page_type', getSessionFilter(config('pages.name'), 'page_type')),
+                'select_options' => ['' => ' -- '.trans('core::core.labels.select').' -- '] + collect(config('pages.page_types'))->map(fn ($key) => trans('pages::pages.types.'.$key))->all(),
+                'options' => ['label' => trans('pages::pages.labels.page_type'), 'class' => 'custom-select'],
             ],
             [
                 'type' => 'select',
@@ -166,6 +185,11 @@ class EloquentPagesRepository extends EloquentBaseRepository implements PagesRep
             $collection->whereHas('translations', function ($query) use ($title) {
                 $query->where('locale', app()->getLocale())->where('title', 'LIKE', "%{$title}%");
             })->with('translations');
+        }
+
+        $whereCond = $request->get('page_type', getSessionFilter(config('pages.name'), 'page_type'));
+        if ($whereCond !== null && $whereCond !== '') {
+            $collection->where($pages->getTable().'.page_type', $whereCond);
         }
 
         $whereCond = $request->get('status', getSessionFilter(config('pages.name'), 'status'));

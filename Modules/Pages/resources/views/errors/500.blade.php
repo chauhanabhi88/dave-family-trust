@@ -1,31 +1,10 @@
+@extends('theme::layouts.frontend.minimal')
 
-<style>
-body {
-	margin: 0px;
-}
-	
-</style>
+@section('title', 'Something went wrong')
 
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no"/>
-        <title>
-        {!! "500 page" !!}
-        </title>
-        <link rel="stylesheet" href="{{ asset('modules/theme/backend/css/custom_theme.css') }}">
-    </head>
-    <body>
-        <div class="page-main maintainance-main">
-            <div class="maintenance-content maintainance-main">
-                <img src="{{ asset('modules/theme/backend/images/logo.png') }}" alt="" class="image"/>
-                <div class="text">
-                    <h3>Coming soon..</h3>
-                    <p>Server Error</p>
-                </div>
-                <img src="{{ asset('modules/theme/backend/images/maintenance-sign.png') }}" alt="" class="image"/>
-            </div>
-        </div>
-    </body>
-</html>
-
+@section('content')
+    <p class="code">500</p>
+    <h1>Something went wrong on our side</h1>
+    <p>We have been notified. Please try again in a little while.</p>
+    <a class="button" href="/">Go to the home page</a>
+@endsection

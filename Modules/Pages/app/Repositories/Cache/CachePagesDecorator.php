@@ -37,4 +37,10 @@ class CachePagesDecorator extends BaseCacheDecorator implements PagesRepository
         // connection and can't be serialised); see BaseCacheDecorator::allWithBuilder().
         return $this->repository->filter($request);
     }
+
+    public function reorder(array $orderedIds, array $scope = []): void
+    {
+        $this->repository->reorder($orderedIds, $scope);
+        $this->flushCacheFor($this->entityName);
+    }
 }

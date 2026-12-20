@@ -11,61 +11,71 @@
 |
 */
 
-Route::get('/', function() {
+Route::get('/', function () {
     return redirect('backend/login');
 });
 
-Route::prefix('page')->group(function() {
+Route::prefix('page')->group(function () {
     Route::get('/', [
         'as' => 'admin.page.index',
         'uses' => 'PagesController@index',
-        'middleware' => 'can:admin.page.index'
+        'middleware' => 'can:admin.page.index',
     ]);
 
     Route::post('/filters', [
         'as' => 'admin.page.filters',
         'uses' => 'PagesController@filters',
-        'middleware' => 'can:admin.page.filters'
+        'middleware' => 'can:admin.page.filters',
     ]);
 
     Route::get('/create', [
         'as' => 'admin.page.create',
         'uses' => 'PagesController@create',
-        'middleware' => 'can:admin.page.create'
+        'middleware' => 'can:admin.page.create',
     ]);
 
     Route::post('/', [
         'as' => 'admin.page.store',
         'uses' => 'PagesController@store',
-        'middleware' => 'can:admin.page.create'
+        'middleware' => 'can:admin.page.create',
     ]);
 
+    Route::get('/sort', [
+        'as' => 'admin.page.sort',
+        'uses' => 'PagesController@sort',
+        'middleware' => 'can:admin.page.edit',
+    ]);
+    Route::post('/sort', [
+        'as' => 'admin.page.sort.save',
+        'uses' => 'PagesController@saveSort',
+        'middleware' => 'can:admin.page.edit',
+    ]);
     Route::get('/edit/{id}', [
         'as' => 'admin.page.edit',
         'uses' => 'PagesController@edit',
-        'middleware' => 'can:admin.page.edit'
+        'middleware' => 'can:admin.page.edit',
     ]);
 
     Route::put('/{id}', [
         'as' => 'admin.page.update',
         'uses' => 'PagesController@update',
-        'middleware' => 'can:admin.page.edit'
+        'middleware' => 'can:admin.page.edit',
     ]);
 
     Route::delete('/delete/{id}', [
         'as' => 'admin.page.delete',
         'uses' => 'PagesController@delete',
-        'middleware' => 'can:admin.page.delete'
+        'middleware' => 'can:admin.page.delete',
     ]);
 
     Route::delete('/massDelete', [
         'as' => 'admin.page.mass_delete',
         'uses' => 'PagesController@massDelete',
-        'middleware' => 'can:admin.page.mass_delete'
+        'middleware' => 'can:admin.page.mass_delete',
     ]);
     Route::post('/update_status', [
         'as' => 'admin.page.update_status',
         'uses' => 'PagesController@updateStatus',
-        'middleware' => 'can:admin.page.edit'
+        'middleware' => 'can:admin.page.edit',
     ]);
 });

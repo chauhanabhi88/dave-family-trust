@@ -1,44 +1,31 @@
-@php 
-    $page_title = (isset($page->meta_title) && !empty($page->meta_title)) ? $page->meta_title : $page->title;
+@extends('theme::layouts.frontend.app')
+
+@php
+    $pageTitle = $page->meta_title ?: $page->title;
 @endphp
 
-@extends('theme::layouts.frontend.master')
+@section('title', $pageTitle)
+@section('description', $page->meta_description)
+@if ($page->share_image_url)
+    @section('seo_image', $page->share_image_url)
+@endif
 
-@section('title')
-     {{ $page_title }}
-@endsection
-
-@section('meta')
-    <meta name="{{ $page->meta_title }}" content="{{ $page->meta_description }}">
-@endsection
-
-@section('content-header')
-@endsection
 @section('content')
-    <!-- Main content -->
-    <main>
-        <div class="content-wrapper {{ $page->slug }}">
-            @if ($banner)
-                <div class="banner-section">
-                    <div class="box-image">
-                        <!--<img src="skin/images/about-us/banner-about.png" alt="about-us">-->
-                        @if( $banner['image'] != null && file_exists(public_path().'/storage/Banner/thumbnails/'.$banner['image']))
-                            <img src="{{ URL::to('/') }}/storage/Banner/{{$banner['image']}}">
-                        @else
-                            <img src="{{ asset('modules/theme/frontend/images/placeholder/ph-for-product-362_200.png') }}">
-                        @endif
-                        <div class="box-text">
-                            <h1>{{ $page->title }}</h1>
-                        </div>
-                    </div>
-                </div>
+    <x-theme::frontend.page-header :title="$page->title" :breadcrumbs="[['Home', '/'], [$page->title]]" />
+
+    <div class="container-site py-10">
+        <article class="prose-trust rounded-2xl border border-border bg-surface p-6 sm:p-8 {{ $page->slug }}">
+            {!! $page->getPageBody() !!}
+
+            @if ($page->pdf_url)
+                <p class="mt-8">
+                    <a href="{{ $page->pdf_url }}" target="_blank" rel="noopener" download
+                       class="inline-flex items-center gap-3 rounded-md bg-primary px-6 py-3 font-bold text-white hover:bg-primary-ink">
+                        {{ $page->pdf_label ?: trans('pages::pages.labels.download_file') }}
+                        <span class="text-sm font-semibold text-on-dark">PDF · {{ human_filesize((int) $page->pdf_size) }}</span>
+                    </a>
+                </p>
             @endif
-            <div class="container-wrapper section-wrapper">
-                <div id="collection">
-                    {!! $page->getPageBody() !!}
-                 </div>
-            </div>
-        </div>
-    </main>
-    <!-- /.container-fluid -->
-@stop
+        </article>
+    </div>
+@endsection
