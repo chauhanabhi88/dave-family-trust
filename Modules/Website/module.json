@@ -1,0 +1,19 @@
+{
+    "name": "Website",
+    "alias": "website",
+    "description": "Public site shell: site settings, menu, home data, important dates, bulletins, advertisements, student corner, travel distances and visitors online.",
+    "keywords": [],
+    "priority": 40,
+    "providers": [
+        "Modules\\Website\\Providers\\WebsiteServiceProvider"
+    ],
+    "files": [],
+    "cache": false,
+    "depends": [
+        "core",
+        "settings",
+        "banner",
+        "block",
+        "pages"
+    ]
+}

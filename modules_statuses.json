@@ -20,5 +20,6 @@
     "Role": true,
     "Settings": true,
     "Theme": true,
-    "User": true
+    "User": true,
+    "Website": true
 }
