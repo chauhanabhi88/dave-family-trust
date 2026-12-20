@@ -52,5 +52,7 @@ class BlockDatabaseSeeder extends Seeder
                 'locale' => 'en',
             ],
         ]);*/
+
+        $this->call(HomeWelcomeBlockSeeder::class);
     }
 }

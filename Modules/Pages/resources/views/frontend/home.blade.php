@@ -1,12 +1,9 @@
-@extends('theme::layouts.backend.auth')
+@extends('theme::layouts.frontend.app')
 
-@section('title')
-{!! trans("pages::front_pages.titles.homepage") !!}
-@endsection
+@section('title', trans('pages::front_pages.titles.homepage'))
 
 @section('content')
-
-<div class="login-pg-wrp ">
-    <img src="{{ asset('modules/theme/backend/images/logo.png') }}" />
-</div>
-@stop
+    @foreach ($sectionOrder ?? config('website.home_sections') as $section)
+        @include('website::frontend.home.'.str_replace('_', '-', $section))
+    @endforeach
+@endsection

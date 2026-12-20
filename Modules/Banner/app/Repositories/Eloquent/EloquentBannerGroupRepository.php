@@ -2,6 +2,7 @@
 
 namespace Modules\Banner\Repositories\Eloquent;
 
+use Modules\Banner\Models\Banner;
 use Modules\Banner\Models\BannerGroup;
 use Modules\Banner\Models\BannerGroupTranslation;
 use Modules\Banner\Repositories\BannerGroupRepository;
@@ -208,6 +209,21 @@ class EloquentBannerGroupRepository extends EloquentBaseRepository implements Ba
         }
 
         return [];
+    }
+
+    public function getSlidesForGroup(string $code, string $locale)
+    {
+        return Banner::query()
+            ->where('status', config('core.enabled'))
+            ->whereHas('bannerGroups', function ($query) use ($code) {
+                $query->where('code', $code)->where('status', config('core.enabled'));
+            })
+            ->with(['translations' => function ($query) use ($locale) {
+                $query->where('locale', $locale);
+            }])
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
     }
 
     public function getBannerGroups($flag = false)
