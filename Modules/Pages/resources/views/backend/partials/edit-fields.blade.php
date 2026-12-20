@@ -14,3 +14,5 @@
         </label>
     </span>
 </div>
+
+@include('pages::backend.partials.knowledge-fields')

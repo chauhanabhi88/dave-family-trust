@@ -1,42 +1,15 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <!-- CSRF Token -->
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>
-        {!! "404 page" !!}
-        </title>
-        <link rel="stylesheet" href="{{ asset('modules/theme/backend/icheck-bootstrap/icheck-bootstrap.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('modules/theme/backend/css/adminlte.min.css') }}">
-        <link rel="stylesheet" href="{{ asset('modules/theme/backend/css/custom_theme.css') }}">
-    </head>
-    <body class="hold-transition login-page error-page">
-        <div class="login-box error-box">
-            <div class="d-flex align-items-center text-center auth bg-primary error-main">
-                <div class="row col-lg-12 flex-grow">
-                    <div class="col-lg-7 mx-auto text-white">
-                        <div class="row align-items-center d-flex flex-row">
-                            <div class="col-lg-6 text-lg-right pr-lg-4">
-                                <h1 class="display-1 mb-0">404</h1>
-                            </div>
-                            <div class="col-lg-6 error-page-divider text-lg-left pl-lg-4">
-                                <h2>SORRY!</h2><h3 class="font-weight-light">The page you’re looking for was not found.</h3>
-                            </div>
-                        </div>
-                        <div class="row mt-5">
-                            <div class="col-12 mt-xl-2">
-                                <p class="text-white font-weight-medium text-center">Copyright © 2020 All rights reserved.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>    
-            </div>
-        </div>
+@extends('theme::layouts.frontend.app')
 
-        <script type="text/javascript" src="{{ asset('modules/theme/js/jquery.js') }}"></script>
-        <script type="text/javascript" src="{{ asset('modules/theme/backend/bootstrap/bootstrap.bundle.min.js') }}"></script>
-        <script type="text/javascript" src="{{ asset('modules/theme/backend/js/adminlte.min.js') }}"></script>
-    </body>
-</html>
+@section('title', 'Page not found')
+@section('noindex', '1')
+
+@section('content')
+    <div class="container-site py-16">
+        <div class="mx-auto max-w-xl rounded-2xl border border-border bg-surface p-10 text-center">
+            <p class="text-sm font-bold uppercase tracking-[0.1em] text-accent">404</p>
+            <h1 class="mt-2 text-3xl text-primary">We couldn't find that page</h1>
+            <p class="mt-3 text-text-muted">The link may be old or mistyped. You can go back to the home page and find what you need from there.</p>
+            <a href="{{ url('/') }}" class="mt-6 inline-block rounded-md bg-primary px-6 py-3 font-bold text-white hover:bg-primary-ink">Go to the home page</a>
+        </div>
+    </div>
+@endsection

@@ -42,6 +42,10 @@
                                         : $page[$columnCode];
                             @endphp
                             <td>{{ wordWrapper($value) }}</td>
+                        @elseif($columnCode == 'page_type')
+                            <td><span class="badge badge-{{ (int) $page->page_type === 2 ? 'info' : ((int) $page->page_type === 3 ? 'warning' : 'secondary') }}">{{ trans('pages::pages.types.'.(config('pages.page_types')[(int) $page->page_type] ?? 'general')) }}</span></td>
+                        @elseif($columnCode == 'pdf_file')
+                            <td>@if($page->pdf_file)<a href="{{ $page->pdf_url }}" target="_blank" rel="noopener"><i class="fas fa-file-pdf"></i></a>@endif</td>
                         @elseif($columnCode == 'created_at')
                             <td>{{ getFormatedDate($page->created_at, getGridDateFormat()) }}</td>
                         @else

@@ -12,15 +12,19 @@
 */
 Route::get('/', [
     'as' => 'homepage',
-    'uses' => 'PageController@index'
+    'uses' => 'PageController@index',
 ]);
 
 Route::get('/wrong_lang_home', [
     'as' => 'wrong_lang_home',
-    'uses' => 'PageController@wrongLangHome'
+    'uses' => 'PageController@wrongLangHome',
 ]);
 
+Route::get('/knowledge/{slug}', [
+    'as' => 'pages.knowledge',
+    'uses' => 'PageController@knowledge',
+]);
 Route::any('/{slug}', [
-	'as' => 'page',
-    'uses' => 'PageController@page'
+    'as' => 'page',
+    'uses' => 'PageController@page',
 ]);

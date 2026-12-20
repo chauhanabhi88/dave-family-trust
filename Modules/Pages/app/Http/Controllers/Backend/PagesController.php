@@ -2,8 +2,10 @@
 
 namespace Modules\Pages\Http\Controllers\Backend;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 use Modules\Core\Http\Controllers\BackendController;
 use Modules\Pages\Http\Requests\CreateRequest;
 use Modules\Pages\Http\Requests\UpdateRequest;
@@ -123,6 +125,7 @@ class PagesController extends BackendController
             }
 
             $params['status'] = (isset($params['status'])) ? config('core.enabled') : config('core.disabled');
+            $params = $this->prepareKnowledgeFields($request, $params);
             $languageOptions = getLanguageOptions();
             $page = $this->page->create($params, $ignorefields = ['body']);
             if (isset($params['snc']) && $params['snc']) {
@@ -194,6 +197,7 @@ class PagesController extends BackendController
                 }
             }
 
+            $params = $this->prepareKnowledgeFields($request, $params, $page);
             $this->page->update($page, $params, $ignorefields = ['body']);
             if (isset($params['snc']) && $params['snc']) {
                 return redirect()->route('admin.page.edit', updateUrlParams([$id]))->with('success', trans('pages::pages.messages.updated_success'));
@@ -233,6 +237,85 @@ class PagesController extends BackendController
             return redirect()->route('admin.page.index', updateUrlParams())->with('success', trans('pages::pages.messages.deleted_success'));
         } catch (\Throwable $e) {
             return redirect()->route('admin.page.index', updateUrlParams())->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Turn the knowledge-page form fields into column values: store or remove the PDF and the
+     * share image, delete the files they replace, and default the flags to "no".
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    private function prepareKnowledgeFields(Request $request, array $params, ?Pages $page = null): array
+    {
+        $params['show_in_menu'] = (int) ($params['show_in_menu'] ?? config('core.no')) === (int) config('core.yes') ? config('core.yes') : config('core.no');
+        $params['show_in_quick_links'] = (int) ($params['show_in_quick_links'] ?? config('core.no')) === (int) config('core.yes') ? config('core.yes') : config('core.no');
+        $params['sort_order'] = (int) ($params['sort_order'] ?? 0);
+
+        if (! isset($params['page_type'])) {
+            unset($params['page_type']);
+        }
+
+        unset($params['pdf_file'], $params['share_image']);
+
+        if ($file = $request->file('pdf_file')) {
+            $stored = $this->page->uploadPdf($file, 'pages/pdf');
+            $this->deletePublicFile($page?->pdf_file);
+            $params['pdf_file'] = $stored['path'];
+            $params['pdf_size'] = $stored['size'];
+        } elseif ($page && $request->boolean('remove_pdf')) {
+            $this->deletePublicFile($page->pdf_file);
+            $params['pdf_file'] = null;
+            $params['pdf_size'] = null;
+        }
+
+        if ($file = $request->file('share_image')) {
+            $stored = $this->page->storeImage($file, 'pages/share', ['max_width' => 1200, 'max_height' => 630, 'fit' => 'cover', 'quality' => 80], 'public');
+            $this->deletePublicFile($page?->share_image);
+            $params['share_image'] = $stored['path'];
+        } elseif ($page && $request->boolean('remove_share_image')) {
+            $this->deletePublicFile($page->share_image);
+            $params['share_image'] = null;
+        }
+
+        return $params;
+    }
+
+    private function deletePublicFile(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    /**
+     * Drag-and-drop ordering of the knowledge pages (the order of the Knowledge menu).
+     */
+    public function sort()
+    {
+        try {
+            $items = Pages::knowledge()->ordered()->with('translations')->get()->map(fn (Pages $page) => [
+                'id' => $page->id,
+                'label' => $page->translations->firstWhere('locale', app()->getLocale())?->title ?: $page->slug,
+            ]);
+
+            return view('pages::backend.sort', compact('items'));
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.page.index', updateUrlParams())->with('error', $e->getMessage());
+        }
+    }
+
+    public function saveSort(Request $request): JsonResponse
+    {
+        $validated = $request->validate(['order' => 'required|array|min:1', 'order.*' => 'integer']);
+
+        try {
+            $this->page->reorder($validated['order'], ['page_type' => Pages::TYPE_KNOWLEDGE]);
+
+            return response()->json(['type' => 'success', 'message' => trans('pages::pages.messages.reordered')]);
+        } catch (\Throwable $e) {
+            return response()->json(['type' => 'error', 'message' => $e->getMessage()], 422);
         }
     }
 
