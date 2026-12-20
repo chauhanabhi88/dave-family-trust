@@ -2,17 +2,19 @@
 
 namespace Modules\Customer\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Laravel\Passport\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Role\Models\Role;
+use Modules\Customer\Database\Factories\CustomerFactory;
 use Modules\Customer\Emails\ResetPasswordMail;
 
 class Customer extends Authenticatable
 {
-    use HasApiTokens, SoftDeletes, Notifiable;
+    use HasApiTokens, HasFactory, SoftDeletes, Notifiable;
     
     protected $table = 'customer';
 
@@ -52,6 +54,11 @@ class Customer extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    protected static function newFactory(): CustomerFactory
+    {
+        return CustomerFactory::new();
+    }
 
     public function sendPasswordResetNotification($token)
     {

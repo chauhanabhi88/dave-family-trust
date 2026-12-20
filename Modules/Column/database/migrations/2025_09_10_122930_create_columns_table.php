@@ -17,7 +17,7 @@ class CreateColumnsTable extends Migration
     {
         $module = new Column();
         $menu = new Menu();
-        $menuId = Menu::where('link','admin.customer.index')->first()->id;
+        $menuId = Menu::where('link','admin.customer.index')->value('id');
         Schema::create($module->getTable(), function (Blueprint $table) use($menu) {
             $table->increments('id');
             $table->string('name')->comment('Name');
@@ -106,7 +106,11 @@ class CreateColumnsTable extends Migration
             ]
         ];
 
-        DB::table('columns')->insert($columns);
+        // The default columns hang off the seeded "customer list" menu row. A fresh
+        // database (new install, test run) has no menu rows yet, so skip the data.
+        if ($menuId) {
+            DB::table('columns')->insert($columns);
+        }
     }
 
     /**

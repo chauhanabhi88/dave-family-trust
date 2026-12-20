@@ -6,10 +6,17 @@ use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\GifEncoder;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Encoders\PngEncoder;
+use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Core\Cache\Concerns\FlushesEntityCache;
 use Modules\Core\Exports\CoreExport;
@@ -604,6 +611,129 @@ abstract class EloquentBaseRepository implements BaseRepository
         } catch (Exception $e) {
             throw new Exception($e->getMessage(), 0, $e);
         }
+    }
+
+    /**
+     * Resize, re-encode and store an uploaded image (and an optional thumbnail).
+     *
+     * Re-encoding strips EXIF metadata such as GPS. Unlike uploadImage() this does not
+     * touch the request or `_uploadParams`; it returns the stored paths.
+     *
+     * Options:
+     *  - max_width, max_height: bounding size of the stored image (never enlarged unless fit = cover)
+     *  - fit: "scale" keeps the ratio (default), "cover" crops to exactly max_width x max_height
+     *  - quality: JPEG/WebP quality, default 80
+     *  - format: "keep" (default) or "webp"
+     *  - thumb: ['w' => int, 'h' => int|null, 'fit' => 'cover'|'scale'], stored under thumbnails/
+     *
+     * @param  array{max_width?: int, max_height?: int, fit?: string, quality?: int, format?: string, thumb?: array{w: int, h?: int|null, fit?: string}}  $options
+     * @return array{path: string, thumb: string|null, width: int, height: int}
+     */
+    public function storeImage(UploadedFile $file, string $folder, array $options = [], ?string $disk = null): array
+    {
+        $this->ensureImageMemory();
+
+        $disk ??= getStorageDisk();
+        $folder = trim($folder, '/');
+        $quality = (int) ($options['quality'] ?? 80);
+        $extension = ($options['format'] ?? 'keep') === 'webp'
+            ? 'webp'
+            : strtolower(str_replace('jpeg', 'jpg', $file->guessExtension() ?: 'jpg'));
+        $name = Str::random(40).'.'.$extension;
+
+        $image = $this->readImage($file);
+        $this->fitImage(
+            $image,
+            isset($options['max_width']) ? (int) $options['max_width'] : null,
+            isset($options['max_height']) ? (int) $options['max_height'] : null,
+            $options['fit'] ?? 'scale'
+        );
+
+        $path = $folder.'/'.$name;
+        Storage::disk($disk)->put($path, (string) $image->encode($this->encoderFor($extension, $quality)));
+        $result = ['path' => $path, 'thumb' => null, 'width' => $image->width(), 'height' => $image->height()];
+        unset($image);
+
+        if (! empty($options['thumb'])) {
+            $thumb = $this->readImage($file);
+            $this->fitImage(
+                $thumb,
+                (int) $options['thumb']['w'],
+                isset($options['thumb']['h']) ? (int) $options['thumb']['h'] : null,
+                $options['thumb']['fit'] ?? 'scale'
+            );
+            $thumbPath = $folder.'/thumbnails/'.$name;
+            Storage::disk($disk)->put($thumbPath, (string) $thumb->encode($this->encoderFor($extension, $quality)));
+            $result['thumb'] = $thumbPath;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Store an uploaded PDF under a slugged, timestamped name.
+     *
+     * @return array{path: string, size: int, original: string}
+     */
+    public function uploadPdf(UploadedFile $file, string $folder, string $disk = 'public'): array
+    {
+        $original = $file->getClientOriginalName();
+        $base = Str::slug(pathinfo($original, PATHINFO_FILENAME)) ?: 'document';
+        $name = $base.'-'.now()->format('YmdHis').'.pdf';
+        $size = (int) $file->getSize();
+
+        $path = Storage::disk($disk)->putFileAs(trim($folder, '/'), $file, $name);
+
+        return ['path' => $path, 'size' => $size, 'original' => $original];
+    }
+
+    /**
+     * Decoding a 12 MP phone photo with GD needs well over PHP's default 128 MB.
+     */
+    protected function ensureImageMemory(): void
+    {
+        $limit = ini_get('memory_limit');
+        if ($limit === false || $limit === '-1') {
+            return;
+        }
+
+        $bytes = (int) $limit;
+        $unit = strtoupper(substr($limit, -1));
+        $bytes *= match ($unit) {
+            'G' => 1024 ** 3,
+            'M' => 1024 ** 2,
+            'K' => 1024,
+            default => 1,
+        };
+
+        if ($bytes < 512 * 1024 ** 2) {
+            @ini_set('memory_limit', '512M');
+        }
+    }
+
+    protected function fitImage(ImageInterface $image, ?int $width, ?int $height, string $fit): void
+    {
+        if (! $width && ! $height) {
+            return;
+        }
+
+        if ($fit === 'cover' && $width && $height) {
+            $image->cover($width, $height);
+
+            return;
+        }
+
+        $image->scaleDown($width, $height);
+    }
+
+    protected function encoderFor(string $extension, int $quality)
+    {
+        return match ($extension) {
+            'webp' => new WebpEncoder($quality, true),
+            'png' => new PngEncoder,
+            'gif' => new GifEncoder,
+            default => new JpegEncoder($quality, false, true),
+        };
     }
 
     /**

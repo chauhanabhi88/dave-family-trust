@@ -994,3 +994,98 @@ if (! function_exists('changeKeyToIndex')) {
         }
     }
 }
+
+if (! function_exists('format_inr')) {
+    /**
+     * Format an amount with Indian digit grouping, e.g. ₹12,34,567.50.
+     */
+    function format_inr(float $amount, bool $symbol = true): string
+    {
+        $negative = $amount < 0;
+        [$rupees, $paise] = explode('.', number_format(abs($amount), 2, '.', ''));
+
+        if (strlen($rupees) > 3) {
+            $lastThree = substr($rupees, -3);
+            $rest = substr($rupees, 0, -3);
+            $rupees = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest).','.$lastThree;
+        }
+
+        return ($negative ? '-' : '').($symbol ? '₹' : '').$rupees.'.'.$paise;
+    }
+}
+
+if (! function_exists('amount_in_words_inr')) {
+    /**
+     * Spell an amount in rupees using the Indian system (lakh, crore), e.g. "Rupees One Lakh Only".
+     */
+    function amount_in_words_inr(float $amount): string
+    {
+        $ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
+            'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+        $tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        $twoDigits = function (int $n) use ($ones, $tens): string {
+            if ($n < 20) {
+                return $ones[$n];
+            }
+
+            return trim($tens[intdiv($n, 10)].' '.$ones[$n % 10]);
+        };
+
+        $words = function (int $n) use ($twoDigits, $ones): string {
+            if ($n === 0) {
+                return 'Zero';
+            }
+
+            $parts = [];
+            foreach ([10000000 => 'Crore', 100000 => 'Lakh', 1000 => 'Thousand'] as $unit => $label) {
+                if ($n >= $unit) {
+                    $parts[] = $twoDigits(intdiv($n, $unit)).' '.$label;
+                    $n %= $unit;
+                }
+            }
+            if ($n >= 100) {
+                $parts[] = $ones[intdiv($n, 100)].' Hundred';
+                $n %= 100;
+            }
+            if ($n > 0) {
+                $parts[] = $twoDigits($n);
+            }
+
+            return implode(' ', $parts);
+        };
+
+        $totalPaise = (int) round(abs($amount) * 100);
+        $rupees = intdiv($totalPaise, 100);
+        $paise = $totalPaise % 100;
+
+        $text = 'Rupees '.$words($rupees);
+        if ($paise > 0) {
+            $text .= ' and '.$twoDigits($paise).' Paise';
+        }
+
+        return $text.' Only';
+    }
+}
+
+if (! function_exists('human_filesize')) {
+    /**
+     * Format a byte count as "240 KB".
+     */
+    function human_filesize(int $bytes): string
+    {
+        if ($bytes < 1024) {
+            return $bytes.' B';
+        }
+
+        $units = ['KB', 'MB', 'GB', 'TB'];
+        $size = $bytes / 1024;
+        $unit = 0;
+        while ($size >= 1024 && $unit < count($units) - 1) {
+            $size /= 1024;
+            $unit++;
+        }
+
+        return rtrim(rtrim(number_format($size, 1, '.', ''), '0'), '.').' '.$units[$unit];
+    }
+}
