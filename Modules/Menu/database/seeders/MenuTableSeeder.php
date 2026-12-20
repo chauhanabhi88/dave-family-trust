@@ -340,7 +340,7 @@ class MenuTableSeeder extends Seeder
 			[
 				"id" => "28",
 				"parent_id" => 0,
-				"label" => "Members",
+				"label" => "Member Accounts",
 				"link" => null,
 				"link_target" => "2",
 				"css_class" => null,
