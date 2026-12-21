@@ -19,13 +19,23 @@
         </thead>
         <tbody>
           @forelse($recentContacts as $contact)
-          <tr>
+          @php
+            $isSuggestion = (int) $contact->type === \Modules\Contact\Models\Contact::TYPE_SUGGESTION;
+            $area = $isSuggestion ? 'suggestion' : 'contact';
+          @endphp
+          <tr @class(['font-weight-bold' => $contact->isUnread()])>
             <td>
-              @can('admin.contact.view')
-              <a href="{{ route('admin.contact.view', updateUrlParams(['id' => $contact->id])) }}">{{ $contact->name }}</a>
+              @can('admin.'.$area.'.view')
+              <a href="{{ route('admin.'.$area.'.view', updateUrlParams(['id' => $contact->id])) }}">{{ $contact->name }}</a>
               @else
               {{ $contact->name }}
               @endcan
+              <div class="mt-1">
+                <span class="badge badge-{{ $isSuggestion ? 'info' : 'success' }}">{{ trans('dashboard::dashboard.labels.'.$area) }}</span>
+                @if ($contact->isUnread())
+                <span class="badge badge-warning">{{ trans('dashboard::dashboard.labels.unread') }}</span>
+                @endif
+              </div>
             </td>
             <td>{{ $contact->email }}</td>
             <td>{{ optional($contact->created_at)->diffForHumans() }}</td>

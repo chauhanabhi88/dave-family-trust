@@ -59,4 +59,9 @@ class CacheDonationDecorator extends BaseCacheDecorator implements DonationRepos
     {
         return $this->repository->recentVerified($limit);
     }
+
+    public function latestPending(int $limit = 5): Collection
+    {
+        return $this->repository->latestPending($limit);
+    }
 }

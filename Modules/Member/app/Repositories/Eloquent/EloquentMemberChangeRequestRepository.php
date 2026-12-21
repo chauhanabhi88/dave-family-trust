@@ -99,4 +99,13 @@ class EloquentMemberChangeRequestRepository extends EloquentBaseRepository imple
             'update' => (int) ($counts[config('member.change_request.type.update')] ?? 0),
         ];
     }
+
+    public function countUnverifiedRegistrations(): int
+    {
+        return $this->model->newQuery()
+            ->pending()
+            ->where('type', config('member.change_request.type.registration'))
+            ->whereHas('profile.customer', fn ($query) => $query->whereNull('email_verified_at'))
+            ->count();
+    }
 }

@@ -868,6 +868,23 @@ if (! function_exists('setFilterSession')) {
     }
 }
 
+if (! function_exists('applyLinkedFilters')) {
+    /**
+     * A link that names filters (a dashboard tile) replaces whatever the grid remembered, so the
+     * list matches the number that was clicked.
+     *
+     * @param  list<string>  $keys  the filters a link may set
+     */
+    function applyLinkedFilters(Request $request, string $moduleName, array $keys): void
+    {
+        $linked = array_intersect_key($request->query(), array_flip($keys));
+
+        if ($linked !== []) {
+            Session::put(strtolower($moduleName).'_filter', $linked);
+        }
+    }
+}
+
 if (! function_exists('getSessionFilter')) {
     function getSessionFilter($sessionKey, $key = null)
     {

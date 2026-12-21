@@ -14,4 +14,9 @@ interface MemberProfileRepository extends BaseRepository
     public function filter(Request $request): Builder;
 
     public function getFilters(Request $request): array;
+
+    /**
+     * Members whose account was created on or after this date (Y-m-d).
+     */
+    public function countRegisteredSince(string $date): int;
 }

@@ -27,6 +27,8 @@ class MemberChangeController extends BackendController
     public function index(Request $request)
     {
         try {
+            applyLinkedFilters($request, config('member.member_change.name'), ['status', 'type']);
+
             return view('member::backend.member_change.index', $this->gridData($request));
         } catch (\Throwable $e) {
             return redirect()->route('admin.dashboard.index', updateUrlParams())->with('error', $e->getMessage());

@@ -42,8 +42,8 @@ interface DonationRepository extends BaseRepository
     public function countPending(): int;
 
     /**
-     * Verified donations by the day they were verified, in Indian time. A refunded donation
-     * is not counted.
+     * Verified donations: today and this month by the day they were verified (Indian time), the
+     * financial year by payment date. A refunded donation is not counted.
      *
      * @return array<string, array{count: int, amount: float}> keys today, month, year
      */
@@ -53,4 +53,11 @@ interface DonationRepository extends BaseRepository
      * @return Collection<int, Donation>
      */
     public function recentVerified(int $limit = 10): Collection;
+
+    /**
+     * The newest donations awaiting verification, oldest of them first. Never cached.
+     *
+     * @return Collection<int, Donation>
+     */
+    public function latestPending(int $limit = 5): Collection;
 }

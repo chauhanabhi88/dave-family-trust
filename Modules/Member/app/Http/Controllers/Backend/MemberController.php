@@ -37,6 +37,8 @@ class MemberController extends BackendController
     public function index(Request $request)
     {
         try {
+            applyLinkedFilters($request, config('member.member_profile.name'), ['registered_from', 'registered_to']);
+
             return view('member::backend.member.index', $this->gridData($request));
         } catch (\Throwable $e) {
             return redirect()->route('admin.dashboard.index', updateUrlParams())->with('error', $e->getMessage());

@@ -25,6 +25,24 @@
 
 @section('content')
 
+@include('dashboard::backend.partials.approval_tiles')
+@include('dashboard::backend.partials.donation_tiles')
+
+@if ($latestSubmissions !== null || $recentDonations !== null)
+<div class="row">
+  @if ($latestSubmissions !== null)
+  <div class="col-xl-5 grid-margin stretch-card">
+    @include('dashboard::backend.partials.pending_donations')
+  </div>
+  @endif
+  @if ($recentDonations !== null)
+  <div class="col-xl-7 grid-margin stretch-card">
+    @include('dashboard::backend.partials.recent_donations')
+  </div>
+  @endif
+</div>
+@endif
+
 @include('dashboard::backend.partials.stat_cards')
 
 <div class="row">
@@ -66,12 +84,16 @@
 </div>
 
 <div class="row">
+  @if ($recentContacts !== null)
   <div class="col-lg-6 grid-margin stretch-card">
     @include('dashboard::backend.partials.recent_contacts')
   </div>
+  @endif
+  @if ($recentCustomers !== null)
   <div class="col-lg-6 grid-margin stretch-card">
     @include('dashboard::backend.partials.recent_customers')
   </div>
+  @endif
 </div>
 
 <script type="application/json" id="dashboard-chart-data">

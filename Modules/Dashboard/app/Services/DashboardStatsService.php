@@ -6,9 +6,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Modules\Blog\Models\BlogPost;
 use Modules\Contact\Models\Contact;
+use Modules\Contact\Repositories\ContactRepository;
 use Modules\Customer\Models\Customer;
+use Modules\Donation\Repositories\DonationRepository;
+use Modules\Member\Repositories\MemberChangeRequestRepository;
+use Modules\Member\Repositories\MemberProfileRepository;
 use Modules\Pages\Models\Pages;
 use Modules\User\Models\User;
 use Nwidart\Modules\Facades\Module;
@@ -42,6 +48,8 @@ class DashboardStatsService
             $cards = [];
 
             if ($this->isModuleEnabled('Customer')) {
+                // The Member module's screens replace the older account list when it is on.
+                $membersRoute = Route::has('admin.member.index') ? 'admin.member.index' : 'admin.customer.index';
                 $cards[] = [
                     'key' => 'customers',
                     'label' => trans('dashboard::dashboard.labels.total_customers'),
@@ -49,7 +57,7 @@ class DashboardStatsService
                     'today' => Customer::whereDate('created_at', today())->whereNull('deleted_at')->count(),
                     'icon' => 'mdi mdi-account-multiple',
                     'color' => 'primary',
-                    'route' => 'admin.customer.index',
+                    'route' => $membersRoute,
                 ];
             }
 
@@ -109,7 +117,10 @@ class DashboardStatsService
     }
 
     /**
-     * Customers vs. enquiries created per month for the last year.
+     * Customers vs. enquiries created per month for the last year, and the money verified.
+     *
+     * Each series names the permission needed to see it; the result is cached for everyone, so
+     * the controller filters it per user.
      *
      * @return array
      */
@@ -123,6 +134,7 @@ class DashboardStatsService
                 $datasets[] = [
                     'label' => trans('dashboard::dashboard.labels.customers'),
                     'color' => '#4b49ac',
+                    'permission' => Route::has('admin.member.index') ? 'admin.member.index' : 'admin.customer.index',
                     'data' => $this->countPerMonth(Customer::query(), $months),
                 ];
             }
@@ -131,7 +143,19 @@ class DashboardStatsService
                 $datasets[] = [
                     'label' => trans('dashboard::dashboard.labels.enquiries'),
                     'color' => '#1bcfb4',
+                    'permission' => 'admin.contact.index',
                     'data' => $this->countPerMonth(Contact::query(), $months),
+                ];
+            }
+
+            if ($this->donations()) {
+                $datasets[] = [
+                    'label' => trans('dashboard::dashboard.labels.verified_amount'),
+                    'color' => '#fe9d4b',
+                    'permission' => 'admin.donation.index',
+                    // Rupees need their own scale beside the record counts.
+                    'axis' => 'amount',
+                    'data' => $this->verifiedAmountPerMonth($months),
                 ];
             }
 
@@ -208,15 +232,112 @@ class DashboardStatsService
     }
 
     /**
+     * What is waiting in the approval queue. Not cached, so it is right straight after a decision.
+     *
+     * @return array{registrations: int, registrations_unverified: int, updates: int}|null
+     */
+    public function getApprovalCounts(): ?array
+    {
+        if (! $this->isModuleEnabled('Member') || ! interface_exists(MemberChangeRequestRepository::class)) {
+            return null;
+        }
+
+        $requests = app(MemberChangeRequestRepository::class);
+        $pending = $requests->countPendingByType();
+
+        return [
+            'registrations' => $pending['registration'],
+            'registrations_unverified' => $requests->countUnverifiedRegistrations(),
+            'updates' => $pending['update'],
+        ];
+    }
+
+    /**
+     * @return array{contacts_unread: int, suggestions_unread: int}|null
+     */
+    public function getEnquiryCounts(): ?array
+    {
+        if (! $this->isModuleEnabled('Contact')) {
+            return null;
+        }
+
+        $contacts = app(ContactRepository::class);
+
+        return [
+            'contacts_unread' => $contacts->countUnread(Contact::TYPE_CONTACT),
+            'suggestions_unread' => $contacts->countUnread(Contact::TYPE_SUGGESTION),
+        ];
+    }
+
+    public function getNewRegistrations(int $days = 30): ?int
+    {
+        if (! $this->isModuleEnabled('Member') || ! interface_exists(MemberProfileRepository::class)) {
+            return null;
+        }
+
+        return app(MemberProfileRepository::class)->countRegisteredSince(today()->subDays($days)->toDateString());
+    }
+
+    public function getPendingDonationCount(): ?int
+    {
+        return $this->donations()?->countPending();
+    }
+
+    /**
+     * Verified donations: today, this month and this financial year (cached for five minutes,
+     * and dropped when a donation is verified or refunded).
+     *
+     * @return array<string, array{count: int, amount: float}>|null
+     */
+    public function getDonationFigures(): ?array
+    {
+        return $this->donations()?->dashboardFigures();
+    }
+
+    public function getRecentDonations(int $limit = 10): ?Collection
+    {
+        return $this->donations()?->recentVerified($limit);
+    }
+
+    public function getLatestSubmissions(int $limit = 5): ?Collection
+    {
+        return $this->donations()?->latestPending($limit);
+    }
+
+    /**
      * Drop every cached dashboard figure (called after "clear cache").
      *
      * @return void
      */
     public function forget()
     {
-        foreach (['stat_cards', 'monthly_trend', 'content_status'] as $key) {
+        foreach (['stat_cards', 'monthly_trend', 'content_status', 'donations'] as $key) {
             Cache::forget('dashboard.'.$key);
         }
+    }
+
+    protected function donations(): ?DonationRepository
+    {
+        if (! $this->isModuleEnabled('Donation') || ! interface_exists(DonationRepository::class)) {
+            return null;
+        }
+
+        return app(DonationRepository::class);
+    }
+
+    /**
+     * @return list<float>
+     */
+    protected function verifiedAmountPerMonth(array $months): array
+    {
+        $rows = DB::table('donation')
+            ->where('status', config('donation.status.verified'))
+            ->where('verified_at', '>=', reset($months))
+            ->selectRaw("DATE_FORMAT(verified_at, '%Y-%m') as period, SUM(amount) as aggregate")
+            ->groupBy('period')
+            ->pluck('aggregate', 'period');
+
+        return array_map(fn (string $period) => (float) $rows->get($period, 0), array_keys($months));
     }
 
     /**

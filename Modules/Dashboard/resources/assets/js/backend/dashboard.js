@@ -36,6 +36,26 @@
             return;
         }
 
+        var hasAmounts = trend.datasets.some(function (set) { return set.axis === 'amount'; });
+        var yAxes = [{
+            id: 'count',
+            gridLines: { color: gridColor, drawBorder: false },
+            ticks: { fontColor: tickColor, beginAtZero: true, precision: 0 }
+        }];
+
+        if (hasAmounts) {
+            yAxes.push({
+                id: 'amount',
+                position: 'right',
+                gridLines: { display: false, drawBorder: false },
+                ticks: {
+                    fontColor: tickColor,
+                    beginAtZero: true,
+                    callback: function (value) { return '\u20B9' + value.toLocaleString('en-IN'); }
+                }
+            });
+        }
+
         new Chart(canvas.getContext('2d'), {
             type: 'line',
             data: {
@@ -43,6 +63,7 @@
                 datasets: trend.datasets.map(function (set) {
                     return {
                         label: set.label,
+                        yAxisID: set.axis === 'amount' ? 'amount' : 'count',
                         data: set.data,
                         borderColor: set.color,
                         backgroundColor: hexToRgba(set.color, 0.12),
@@ -76,10 +97,7 @@
                         gridLines: { color: gridColor, drawBorder: false },
                         ticks: { fontColor: tickColor }
                     }],
-                    yAxes: [{
-                        gridLines: { color: gridColor, drawBorder: false },
-                        ticks: { fontColor: tickColor, beginAtZero: true, precision: 0 }
-                    }]
+                    yAxes: yAxes
                 }
             }
         });

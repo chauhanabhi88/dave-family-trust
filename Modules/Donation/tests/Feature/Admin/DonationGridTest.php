@@ -47,7 +47,14 @@ it('filters and remembers the filter', function () {
     $html = $this->post(route('admin.donation.filters'), ['status' => 'all', 'donor_name' => 'Verified'])->assertOk()->json('content.html');
 
     expect($html)->toContain('Verified Ben')->not->toContain('Waiting Wala');
-    $this->get(route('admin.donation.index'))->assertSee('Verified Ben')->assertDontSee('Rejected Bhai');
+    $this->get(route('admin.donation.index').'?page=1')->assertSee('Verified Ben')->assertDontSee('Rejected Bhai');
+});
+
+it('goes back to the donations awaiting verification on a plain visit, keeping the other filters', function () {
+    storedDonation(['donor_name' => 'Waiting Vera']);
+    $this->post(route('admin.donation.filters'), ['status' => 'all', 'donor_name' => 'Ve'])->assertOk();
+
+    $this->get(route('admin.donation.index'))->assertSee('Waiting Vera')->assertDontSee('Verified Ben')->assertDontSee('Waiting Wala');
 });
 
 it('totals the verified donations of the filter', function () {

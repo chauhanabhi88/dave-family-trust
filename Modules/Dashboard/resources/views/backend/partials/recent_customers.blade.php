@@ -2,8 +2,9 @@
   <div class="card-body">
     <div class="dash-card__head">
       <h4 class="card-title mb-0">{{ trans("dashboard::dashboard.titles.recent_customers") }}</h4>
-      @can('admin.customer.index')
-      <a href="{{ route('admin.customer.index', updateUrlParams()) }}" class="dash-card__link">
+      @php $membersRoute = \Illuminate\Support\Facades\Route::has('admin.member.index') ? 'admin.member.index' : 'admin.customer.index'; @endphp
+      @can($membersRoute)
+      <a href="{{ route($membersRoute, updateUrlParams()) }}" class="dash-card__link">
         {{ trans("dashboard::dashboard.labels.view_all") }} <i class="mdi mdi-chevron-right"></i>
       </a>
       @endcan

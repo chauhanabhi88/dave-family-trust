@@ -1,15 +1,18 @@
 <?php
- return [
-    "titles" => [
-        "head_title" => "Dashboard",
-        "dashboard" => "Dashboard",
-        "growth_overview" => "Growth Overview",
-        "content_status" => "Content Status",
-        "recent_enquiries" => "Recent Enquiries",
-        "recent_customers" => "Recent Members"
+
+return [
+    'titles' => [
+        'head_title' => 'Dashboard',
+        'dashboard' => 'Dashboard',
+        'growth_overview' => 'Growth Overview',
+        'content_status' => 'Content Status',
+        'recent_enquiries' => 'Recent Enquiries',
+        'recent_customers' => 'Recent Members',
+        'recent_donations' => 'Recent Donations',
+        'latest_submissions' => 'Latest Submissions',
     ],
-    "labels" => [
-        "index" => "Dashboard Page",
+    'labels' => [
+        'index' => 'Dashboard Page',
         'clear_all_cache' => 'Clear All Cache',
         'total_customers' => 'Members',
         'total_enquiries' => 'Enquiries',
@@ -26,15 +29,38 @@
         'email' => 'Email',
         'status' => 'Status',
         'received' => 'Received',
-        'registered' => 'Registered'
+        'registered' => 'Registered',
+        'contact' => 'Contact',
+        'suggestion' => 'Suggestion',
+        'unread' => 'Unread',
+        'pending_registrations' => 'New registrations awaiting approval',
+        'unverified' => ':count email not verified',
+        'pending_updates' => 'Profile and family updates awaiting approval',
+        'new_enquiries' => 'New enquiries',
+        'new_suggestions' => 'New suggestions',
+        'new_registrations' => 'New registrations (30 days)',
+        'awaiting_verification' => 'Donations awaiting verification',
+        'verified_today' => 'Donations verified today',
+        'verified_month' => 'Donations verified this month',
+        'verified_year' => 'Donations this financial year',
+        'donation_count' => ':count donation(s)',
+        'verified_amount' => 'Verified donations (₹)',
+        'verified_on' => 'Verified on',
+        'donor' => 'Donor',
+        'amount' => 'Amount',
+        'method' => 'Paid via',
+        'receipt_no' => 'Receipt no.',
+        'submitted_at' => 'Submitted',
+        'payment_date' => 'Payment date',
+        'possible_duplicate' => 'Possible duplicate',
     ],
-    "messages" => [
-        "welcome_text" => "Welcome on your backend!",
+    'messages' => [
+        'welcome_text' => 'Welcome on your backend!',
         'welcome_user' => 'Welcome back, :name.',
         'cache_clear_successfully' => 'Cache clear successfully.',
         'growth_overview_hint' => 'New records created over the last 12 months.',
         'content_status_hint' => 'Published vs. unpublished posts and pages.',
-        'no_records' => 'No records found.'
+        'no_records' => 'No records found.',
     ],
-    "welcome_text" => "Welcome on your backend!"
+    'welcome_text' => 'Welcome on your backend!',
 ];

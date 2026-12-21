@@ -23,6 +23,7 @@ class SuggestionController extends BackendController
     public function index(Request $request)
     {
         try {
+            applyLinkedFilters($request, config('contact.name'), ['is_read']);
             $request->merge(['per_page' => getPerPageForModule(config('contact.name'), $request->get('per_page'))]);
             $collection = $this->contact->pagination($request, self::SCOPE);
             $filters = $this->contact->getFilters($request);

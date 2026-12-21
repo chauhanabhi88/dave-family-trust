@@ -18,4 +18,9 @@ interface MemberChangeRequestRepository extends BaseRepository
      * @return array{registration: int, update: int}
      */
     public function countPendingByType(): array;
+
+    /**
+     * Pending registrations whose email address is not verified yet.
+     */
+    public function countUnverifiedRegistrations(): int;
 }
