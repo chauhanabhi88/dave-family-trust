@@ -8,6 +8,9 @@ return [
     'buttons' => [
         'reorder' => 'Reorder',
     ],
+    'permissions' => [
+        'welcome' => 'Welcome Message in the sidebar',
+    ],
 
     'public' => [
         'important_dates' => 'Important dates',

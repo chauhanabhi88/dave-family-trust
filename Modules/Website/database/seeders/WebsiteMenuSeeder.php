@@ -4,6 +4,7 @@ namespace Modules\Website\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Menu\Models\Menu;
+use Modules\Role\Models\Role;
 
 /**
  * Admin sidebar rows for the Website entities, under "Home Page" and "Contact". Leaves are
@@ -31,6 +32,24 @@ class WebsiteMenuSeeder extends Seeder
                 'label' => $label, 'parent_id' => $parent->id, 'link_target' => 2, 'is_system' => 2,
                 'sort_order' => $order, 'status' => config('core.enabled'),
             ]);
+        }
+
+        $this->showWelcomeToItsEditors();
+    }
+
+    /**
+     * The "Welcome Message" row appears only for a role holding its own route name, which nothing
+     * granted. Roles that may edit the text get it.
+     */
+    protected function showWelcomeToItsEditors(): void
+    {
+        foreach (Role::all() as $role) {
+            $current = json_decode((string) $role->permissions, true) ?: [];
+
+            if (in_array('admin.block.edit', $current, true) && ! in_array('admin.website.welcome', $current, true)) {
+                $role->permissions = json_encode([...$current, 'admin.website.welcome']);
+                $role->save();
+            }
         }
     }
 
