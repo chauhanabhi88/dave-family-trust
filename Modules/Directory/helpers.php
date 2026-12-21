@@ -181,3 +181,22 @@ if (! function_exists('flushDirectoryCache')) {
 
     }
 }
+
+if (! function_exists('getStateName')) {
+
+    /**
+     * English name of a state, looked up by country and state code. Null when there is none.
+     */
+    function getStateName(string $country, ?string $code): ?string
+    {
+        if ($code === null || $code === '') {
+            return null;
+        }
+
+        $state = app(DirectoryCountryStateRepository::class)
+            ->getByAttributes(['country' => $country, 'code' => $code])
+            ->first();
+
+        return $state?->getTranslation('en')?->name;
+    }
+}

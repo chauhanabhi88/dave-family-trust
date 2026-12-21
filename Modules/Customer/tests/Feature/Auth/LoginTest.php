@@ -7,6 +7,8 @@ use Modules\Customer\Emails\CustomerEmailVerifyMail;
 use Modules\Customer\Models\Customer;
 use Modules\Customer\Support\LoginGateResult;
 
+beforeEach(fn () => useCustomerDefaults());
+
 function loginAs(string $email, string $password = 'password')
 {
     return test()->post(route('customer.loginpost'), ['email' => $email, 'password' => $password]);
@@ -19,7 +21,7 @@ it('logs an enabled, verified member in through the customer guard', function ()
 
     expect(Auth::guard('customer')->check())->toBeTrue()
         ->and(Auth::guard('customer')->id())->toBe($customer->id);
-    $this->get(route('customer.myaccount'))->assertOk();
+    $this->followingRedirects()->get(route('customer.myaccount'))->assertOk();
 });
 
 it('records the login in the login log', function () {

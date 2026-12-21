@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'title' => 'Import members',
+    'intro' => 'Upload an Excel (.xlsx) or CSV file in the same layout as the export. Nothing is saved until you confirm.',
+    'notes' => 'Imported members are approved. Rows with an email address already in use are skipped. Members without an email are listed but cannot log in. Members set their password with "Forgot password".',
+    'file' => 'File',
+    'preview' => 'Preview',
+    'sample' => 'Download sample file',
+    'confirm' => 'Import :count member(s)',
+    'send_password_links' => 'Email the new members a link to set their password',
+    'cancel' => 'Choose another file',
+    'line' => 'Row',
+    'result' => 'Result',
+    'problem' => 'Problem',
+    'create' => 'Will be added',
+    'skip' => 'Skipped',
+    'fail' => 'Has errors',
+    'duplicate' => 'This email address is already in use.',
+    'family_error' => 'Family member ":name": :error',
+    'bad_headings' => 'The first sheet does not have the expected column headings. Download the sample file.',
+    'too_many_errors' => 'More than :max rows have errors. Correct the file and try again.',
+    'expired' => 'The uploaded file is no longer available. Upload it again.',
+    'done' => 'Import finished: :created added, :skipped skipped, :failed failed.',
+    'empty' => 'The file has no rows.',
+];

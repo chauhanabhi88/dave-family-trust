@@ -1,7 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Customer\Contracts\LoginGate;
+use Modules\Customer\Contracts\RegistrationExtension;
+use Modules\Customer\Contracts\StatusChangeGuard;
 use Modules\Customer\Models\Customer;
+use Modules\Customer\Support\AllowAllStatusChangeGuard;
+use Modules\Customer\Support\NullRegistrationExtension;
+use Modules\Customer\Support\StatusLoginGate;
+use Modules\Member\Models\MemberProfile;
 use Modules\Settings\Models\Settings;
 use Modules\User\Models\User;
 use Nwidart\Modules\Contracts\RepositoryInterface;
@@ -50,13 +57,30 @@ function actingAsMember(?Customer $customer = null): Customer
 }
 
 /**
- * An enabled member with a verified email. The Member module later adds the approved profile.
+ * An enabled member with a verified email and, when the Member module is on, an approved profile.
  *
  * @param  array<string, mixed>  $attributes
  */
 function approvedMember(array $attributes = []): Customer
 {
-    return Customer::factory()->create($attributes);
+    $customer = Customer::factory()->create($attributes);
+
+    if (app('modules')->isEnabled('Member')) {
+        MemberProfile::factory()->create(['customer_id' => $customer->id]);
+    }
+
+    return $customer;
+}
+
+/**
+ * Put the Customer module back on its own behaviour, as it runs when the Member module is off.
+ */
+function useCustomerDefaults(): void
+{
+    app()->bind(RegistrationExtension::class, NullRegistrationExtension::class);
+    app()->bind(LoginGate::class, StatusLoginGate::class);
+    app()->bind(StatusChangeGuard::class, AllowAllStatusChangeGuard::class);
+    config(['customer.redirect_route_after_login' => 'customer.myaccount']);
 }
 
 /**

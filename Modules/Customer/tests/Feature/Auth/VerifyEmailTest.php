@@ -4,6 +4,8 @@ use Modules\Customer\Contracts\RegistrationExtension;
 use Modules\Customer\Models\Customer;
 use Modules\Customer\Support\NullRegistrationExtension;
 
+beforeEach(fn () => useCustomerDefaults());
+
 function verifyLink(Customer $customer): string
 {
     return route('customer.email.verification', ['id' => strtr(encrypt_It($customer->id), '+/=', '-_~')]);

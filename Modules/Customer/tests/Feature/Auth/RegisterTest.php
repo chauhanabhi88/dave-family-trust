@@ -23,6 +23,7 @@ function registerPayload(array $overrides = []): array
 }
 
 beforeEach(function () {
+    useCustomerDefaults();
     Mail::fake();
     setModuleSettings('customer', ['email_verification' => 1, 'min_password_length' => 8, 'max_password_length' => 64]);
 });

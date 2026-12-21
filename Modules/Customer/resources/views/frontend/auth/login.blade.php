@@ -1,61 +1,36 @@
-@extends('theme::layouts.frontend.master')
+@extends('theme::layouts.frontend.app')
 
-@section('title')
-    {!! "login page" !!}
-@endsection
+@section('title', trans('customer::customer.auth.login_title'))
+@section('noindex', '1')
 
 @section('content')
+    <x-theme::frontend.page-header :title="trans('customer::customer.auth.login_title')" :breadcrumbs="[['Home', '/'], [trans('customer::customer.auth.login')]]" />
 
-@php
-$viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'view_password') : config('core.on');
-@endphp
+    <div class="container-site py-10">
+        <x-theme::frontend.card class="mx-auto max-w-md">
+            <form method="POST" action="{{ route('customer.loginpost', updateUrlParams(['type' => config('core.route_type')])) }}" class="flex flex-col gap-5">
+                @csrf
+                <x-theme::frontend.form.input name="email" type="email" :label="trans('customer::customer.auth.email')" autocomplete="email" required />
+                @include('customer::frontend.partials.password-field', ['name' => 'password', 'label' => trans('customer::customer.auth.password'), 'autocomplete' => 'current-password'])
+                <label class="flex items-center gap-2 text-sm font-medium text-text-muted">
+                    <input type="checkbox" name="remember" value="1" class="size-4" @checked(old('remember'))>
+                    {{ trans('customer::customer.auth.remember') }}
+                </label>
+                <x-theme::frontend.button type="submit" size="lg">{{ trans('customer::customer.auth.login') }}</x-theme::frontend.button>
+            </form>
 
-<div class="container-fluid page-body-wrapper full-page-wrapper">
-    <div class="content-wrapper d-flex align-items-center justify-content-center auth theme-one" >
-        <div class="row w-100">
-            <div class="col-lg-4 mx-auto">
-                <div class="auto-form-wrapper">
-                
-                {{ formStart(null,"" ,'customer.loginpost' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'login_form'])}}
-                        <div class="form-group">
-                            <label class="label">Email</label>
-                            <div class="input-group">
-                                @php $className = $errors->has('email') ? ' is-invalid' : ''; @endphp
-                                <input type="email" id="email" class="form-control {{ $className }}" name="email" value="{{ old('email') }}" placeholder="{{ trans('customer::customer.labels.email') }}">
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                        <span class="fas fa-fw fa-envelope"></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <label class="label">Password</label>
-                            <div class="input-group">
-                                @php $className = $errors->has('password') ? ' is-invalid' : ''; @endphp
-                                <input type="password" id="password" class="form-control required {{ $className }}" name="password" placeholder="{{ trans('customer::customer.labels.password') }}">
-                                <div class="input-group-append">
-                                    <div class="input-group-text">
-                                    @if($viewPassword == config('core.on'))
-                                        <span class="fas fa-fw fa-eye-slash"></span>
-                                    @else
-                                        <span class="fas fa-fw fa-lock"></span>
-                                    @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="form-group">
-                            <button class="btn btn-primary submit-btn btn-block">Login</button>
-                        </div>
-                        <div class="form-group d-flex justify-content-between">
-                            <a href="{{ route('customer.forgot',updateUrlParams([app()->getLocale()])) }}" class="text-small forgot-password text-black">Forgot Password</a>
-                        </div>
-                    {!! formEnd() !!}
-                </div>
-                <p class="footer-text text-center">copyright © 2018 Bootstrapdash. All rights reserved.</p>
-            </div>
-        </div>
+            @if (session('login_reason') === 'not_verified' && Route::has('member.verification.resend'))
+                <form method="POST" action="{{ route('member.verification.resend', updateUrlParams()) }}" class="mt-4">
+                    @csrf
+                    <input type="hidden" name="email" value="{{ old('email') }}">
+                    <x-theme::frontend.button type="submit" variant="outline" class="w-full">{{ trans('customer::customer.auth.resend') }}</x-theme::frontend.button>
+                </form>
+            @endif
+
+            <p class="mt-6 flex flex-wrap justify-between gap-3 text-sm font-semibold">
+                <a href="{{ route('customer.forgot', updateUrlParams(['type' => config('core.route_type')])) }}" class="text-accent-ink hover:underline">{{ trans('customer::customer.auth.forgot_link') }}</a>
+                <a href="{{ route('customer.signup', updateUrlParams(['type' => config('core.route_type')])) }}" class="text-accent-ink hover:underline">{{ trans('customer::customer.auth.register_link') }}</a>
+            </p>
+        </x-theme::frontend.card>
     </div>
-</div>
-@stop
+@endsection

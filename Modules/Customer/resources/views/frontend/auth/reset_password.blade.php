@@ -1,95 +1,22 @@
-@extends('theme::layouts.frontend.master')
+@extends('theme::layouts.frontend.app')
 
-@section('title')
-{{ trans("customer::customer.titles.reset_password") }}
-@endsection
-
-@section('meta')
-{{-- <meta name="" content="{{ trans("customer::customer.meta.content") }}"> --}}
-@endsection
-
-@php
-$viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'view_password') : config('core.on');
-@endphp
+@section('title', trans('customer::customer.auth.reset_title'))
+@section('noindex', '1')
 
 @section('content')
-<main>
-    <div class="content-wrapper login-pg form-login-signup">
-        <div class="container-wrapper section-wrapper">
-            <div class="ttl">{{ trans("customer::customer.labels.reset_password") }}</div>
-            <div class="form-box">
-                <div class="form-box-wrapper">
-                    {{ formStart(null,"" ,'customer.reset.post' ,updateUrlParams(['type' => config('core.route_type')]), ['id' => 'reset_form'])}}
+    <x-theme::frontend.page-header :title="trans('customer::customer.auth.reset_title')" :breadcrumbs="[['Home', '/'], [trans('customer::customer.auth.reset_title')]]" />
 
-                    
-                    {{ normalHidden("email",0 , 'email' ,[])}}
-                    
-                    {{ normalHidden("token",0 , 'token' ,[])}}
-                    <div class="input-field">
-                        @php $class = ($errors->has("password")) ? " is-invalid" : ""; @endphp
-                        
-                        <div class="input-group password-div">
-                            <input type="password" id="password" class="form-control newPassword {{$class}}" name="password" placeholder="{{ trans('customer::customer.labels.password') }}">
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                @if($viewPassword == config('core.on'))
-                                    <span class="fas fa-fw fa-eye-slash"></span>
-                                @else
-                                    <span class="fas fa-fw fa-lock"></span>
-                                @endif
-                                </div>
-                            </div>
-                        </div>
-                        {!! $errors->first("password", '<label id="password-error" class="error" for="password">:message</label>'); !!}
-                    </div>
-                    <div class="input-field">
-                        @php $class = ($errors->has("password_confirmation")) ? " is-invalid" : ""; @endphp
-                        
-                        <div class="input-group confirmpassword-div">
-                            <input id="password_confirmation" type="password" class="form-control required {{$class}}" equalTo=".newPassword" name="password_confirmation" placeholder="{{ trans('customer::customer.labels.cpassword') }}">
-                            <div class="input-group-append">
-                                <div class="input-group-text">
-                                @if($viewPassword == config('core.on'))
-                                    <span class="fas fa-fw fa-eye-slash"></span>
-                                @else
-                                    <span class="fas fa-fw fa-lock"></span>
-                                @endif
-                                </div>
-                            </div>
-                        </div>
-                        {!! $errors->first("password_confirmation", '<label id="password_confirmation-error" class="error" for="password_confirmation">:message</label>'); !!}
-                    </div>
-                    <div class="input-field">
-                        <button type="submit" class="yellow-btn no-shadow">{{ trans("customer::customer.labels.save") }}</button>
-                    </div>
-                    {{ formEnd() }}
-                </div>
-            </div>
-        </div>
+    <div class="container-site py-10">
+        <x-theme::frontend.card class="mx-auto max-w-md">
+            <form method="POST" action="{{ route('customer.reset.post', updateUrlParams(['type' => config('core.route_type')])) }}" class="flex flex-col gap-5" x-data="{ password: '' }">
+                @csrf
+                <input type="hidden" name="token" value="{{ $token }}">
+                <x-theme::frontend.form.input name="email" type="email" :label="trans('customer::customer.auth.email')" :value="$email" autocomplete="email" required />
+                @include('customer::frontend.partials.password-field', ['name' => 'password', 'label' => trans('customer::customer.auth.new_password'), 'model' => 'password'])
+                @include('customer::frontend.partials.password-rules')
+                @include('customer::frontend.partials.password-field', ['name' => 'password_confirmation', 'label' => trans('customer::customer.auth.confirm_new_password')])
+                <x-theme::frontend.button type="submit" size="lg">{{ trans('customer::customer.auth.save_password') }}</x-theme::frontend.button>
+            </form>
+        </x-theme::frontend.card>
     </div>
-</main>
-@stop
-
-@push('js-stack')
-<script type="text/javascript">
-    jQuery(document).ready(function() {
-        jQuery("#reset_form").validate({
-            submitHandler: function(form) {
-                if (!beenSubmitted) {
-                    beenSubmitted = true;
-                    loaderShow();
-                    form.submit();
-                }
-            },
-            errorPlacement: function(error, element) {
-                error.insertAfter(element);
-                if (element.attr("id") == "password") {
-                    error.insertAfter('.password-div');
-                } else if(element.attr("id") == "password_confirmation") {
-                    error.insertAfter('.confirmpassword-div');
-                }
-            }
-        });
-    });
-</script>
-@endpush
+@endsection
