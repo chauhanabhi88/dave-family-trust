@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Modules\Banner\Repositories\BannerGroupRepository;
 use Modules\Block\Models\Block;
 use Modules\Donation\Repositories\DonorStoryRepository;
+use Modules\Donation\Support\DonationSettings;
 use Modules\Management\Repositories\TrusteeRepository;
 use Modules\Website\Repositories\AdvertisementRepository;
 use Modules\Website\Repositories\BulletinRepository;
@@ -33,6 +34,7 @@ class HomeComposer
             'advertisements' => $this->safely(fn () => app(AdvertisementRepository::class)->live((int) SiteSettings::get('home_ads_count', 6))),
             'studentAchievements' => $this->safely(fn () => app(StudentAchievementRepository::class)->forHome((int) SiteSettings::get('home_student_corner_count', 8))),
             'donorStories' => $this->donorStories(),
+            'donorWall' => $this->donorWall(),
             'sectionOrder' => SiteSettings::sectionOrder(),
             'deities' => [
                 'left' => ['image' => SiteSettings::imageUrl('deity_left_image'), 'label' => (string) SiteSettings::get('deity_left_label', '')],
@@ -105,6 +107,30 @@ class HomeComposer
 
             return app(DonorStoryRepository::class)->forWall();
         });
+    }
+
+    /**
+     * Heading and links of the donor section, or null when the Donation module is off or the
+     * wall is switched off.
+     *
+     * @return array{heading: string, showAll: bool}|null
+     */
+    protected function donorWall(): ?array
+    {
+        try {
+            if (! ModuleCheck::enabled('Donation') || ! class_exists(DonationSettings::class) || ! DonationSettings::isYes('donor_wall_enabled')) {
+                return null;
+            }
+
+            return [
+                'heading' => DonationSettings::string('donor_wall_heading'),
+                'showAll' => DonationSettings::isYes('donors_page_enabled'),
+            ];
+        } catch (Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     /**

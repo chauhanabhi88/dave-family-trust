@@ -6,6 +6,8 @@
         <x-theme::frontend.form.input name="email" type="email" :label="trans('contact::contact_front.labels.email')" required autocomplete="email" maxlength="191" />
         <x-theme::frontend.form.textarea name="content" :label="trans('contact::contact_front.labels.suggestion')" required maxlength="2000" />
         <x-theme::frontend.captcha form="suggestion" />
+        <x-theme::frontend.honeypot />
+        <x-theme::frontend.form.error name="website_url" />
         <button type="submit" class="self-start rounded-md bg-primary px-6 py-3 font-bold text-white hover:bg-primary-ink">{{ trans('contact::contact_front.labels.send_suggestion') }}</button>
     </form>
 </div>

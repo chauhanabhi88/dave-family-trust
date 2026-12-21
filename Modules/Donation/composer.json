@@ -1,0 +1,23 @@
+{
+    "name": "abhishek/donation",
+    "description": "",
+    "authors": [
+        {
+            "name": "Abhishek Chauhan",
+            "email": "abhishek@server.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Donation\\": "app/",
+            "Modules\\Donation\\Database\\Factories\\": "database/factories/",
+            "Modules\\Donation\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

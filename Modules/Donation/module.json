@@ -1,0 +1,18 @@
+{
+    "name": "Donation",
+    "alias": "donation",
+    "description": "UPI / bank transfer donations: screenshot upload, admin verification, receipts, donor stories and a payment-details integrity check.",
+    "keywords": [],
+    "priority": 44,
+    "providers": [
+        "Modules\\Donation\\Providers\\DonationServiceProvider"
+    ],
+    "files": [],
+    "cache": false,
+    "depends": [
+        "core",
+        "mail",
+        "settings",
+        "website"
+    ]
+}

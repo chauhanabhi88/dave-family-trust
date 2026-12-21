@@ -43,6 +43,24 @@ it('renders the header, main menu and footer without any data from the Website m
         ->toContain('aria-labelledby="f-guide"');
 });
 
+it('shows Donation once per menu, as the button, when the menu supplies it too', function () {
+    $html = renderApp('x', ['site' => [
+        'menu' => [
+            ['label' => 'Home', 'url' => '/', 'routes' => ['homepage']],
+            ['label' => 'Donation', 'url' => '/donation', 'routes' => ['donation.*'], 'cta' => true],
+        ],
+    ]]);
+
+    preg_match_all('/<nav aria-label="Main(?: \(mobile\))?".*?<\/nav>/s', $html, $menus);
+
+    expect($menus[0])->toHaveCount(2);
+
+    foreach ($menus[0] as $menu) {
+        expect(substr_count($menu, '>Donation</a>'))->toBe(1)
+            ->and($menu)->toContain('bg-accent');
+    }
+});
+
 it('shows the member name and a POST logout form when a member is logged in', function () {
     actingAsMember();
 

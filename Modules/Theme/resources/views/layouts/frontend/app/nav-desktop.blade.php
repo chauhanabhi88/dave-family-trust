@@ -1,6 +1,8 @@
 @php use Modules\Theme\Support\SiteLayoutData; @endphp
 <nav aria-label="Main" class="hidden items-center gap-1 text-[15px] font-semibold lg:flex">
     @foreach ($site['menu'] as $item)
+        {{-- The call-to-action item is the button below, so it is not repeated as a plain link. --}}
+        @continue(! empty($item['cta']))
         @php
             $active = SiteLayoutData::isActive($item['routes'] ?? []);
             $children = $item['children'] ?? [];

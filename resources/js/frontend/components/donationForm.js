@@ -17,6 +17,13 @@ export default function donationForm({ minimum = 500, maxFileMb = 5, amount = ''
             this.amount = String(value);
         },
 
+        /** The UPI app link, with the amount once one that can be paid has been entered. */
+        upiHref(base) {
+            const amount = Number(this.amount);
+
+            return this.amount !== '' && amount >= this.minimum ? `${base}&am=${amount.toFixed(2)}` : base;
+        },
+
         chooseMethod(value) {
             this.method = value;
         },

@@ -16,6 +16,7 @@
             <a href="{{ $site['donation_url'] }}" class="mb-2 rounded-md bg-accent px-4 py-3.5 text-center font-bold text-white hover:bg-accent-ink">Donation</a>
 
             @foreach ($site['menu'] as $item)
+                @continue(! empty($item['cta']))
                 @php
                     $active = SiteLayoutData::isActive($item['routes'] ?? []);
                     $children = $item['children'] ?? [];
