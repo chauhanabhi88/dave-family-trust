@@ -84,6 +84,12 @@ it('blocks a filled honeypot and a missing or too-fast timestamp', function () {
     expect(Contact::count())->toBe(0);
 });
 
+it('sends the hidden fields the honeypot needs with both public forms', function (string $url) {
+    $this->get($url)->assertOk()
+        ->assertSee('name="form_ts"', false)
+        ->assertSee('name="website_url"', false);
+})->with(['the contact page' => '/contact-us', 'the home page suggestion form' => '/']);
+
 it('checks the captcha when it is enabled', function () {
     setModuleSettings('core', ['captcha_enabled' => config('core.enabled')]);
 

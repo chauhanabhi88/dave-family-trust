@@ -30,6 +30,8 @@
                     <x-theme::frontend.form.input name="contact_number" type="tel" :label="trans('contact::contact_front.labels.phone')" autocomplete="tel" maxlength="20" />
                     <x-theme::frontend.form.textarea name="content" :label="trans('contact::contact_front.labels.message')" required maxlength="2000" />
                     <x-theme::frontend.captcha form="contact" />
+                    <x-theme::frontend.honeypot />
+                    <x-theme::frontend.form.error name="website_url" />
                     <button type="submit" class="self-start rounded-md bg-primary px-6 py-3 font-bold text-white hover:bg-primary-ink">{{ trans('contact::contact_front.labels.send') }}</button>
                 </form>
             </section>
