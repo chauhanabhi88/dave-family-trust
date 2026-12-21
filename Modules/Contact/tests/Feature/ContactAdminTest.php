@@ -5,6 +5,8 @@ use Modules\Contact\Database\Seeders\ContactMenuSeeder;
 use Modules\Contact\Models\Contact;
 use Modules\Contact\Repositories\ContactRepository;
 use Modules\Menu\Models\Menu;
+use Modules\Menu\Repositories\MenuRepository;
+use Modules\Website\Database\Seeders\WebsiteMenuSeeder;
 
 beforeEach(function () {
     $this->seed(ContactMenuSeeder::class);
@@ -124,12 +126,77 @@ it('denies the suggestion and mark-read routes without their permissions', funct
     ['post', 'admin.contact.mark_read'],
 ]);
 
-it('seeds the Enquiries menu once and keeps the contact menu row id', function () {
+it('seeds the Contact menu group once and keeps the contact menu row id', function () {
     $contactMenuId = Menu::where('link', 'admin.contact.index')->value('id');
 
     $this->seed(ContactMenuSeeder::class);
 
-    expect(Menu::where('label', 'Enquiries')->count())->toBe(1)
+    expect(Menu::where('label', 'Contact')->whereNull('link')->count())->toBe(1)
         ->and(Menu::where('link', 'admin.suggestion.index')->count())->toBe(1)
         ->and(Menu::where('link', 'admin.contact.index')->value('id'))->toBe($contactMenuId);
+});
+
+it('keeps Contact Messages a clickable leaf when other rows were nested under it', function () {
+    $messages = Menu::where('link', 'admin.contact.index')->first();
+    $page = Menu::create(['label' => 'Contact Page', 'link' => null, 'parent_id' => $messages->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 9, 'status' => 1]);
+    $distance = Menu::create(['label' => 'Distance Table', 'link' => 'admin.travel_distance.index', 'parent_id' => $messages->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
+
+    $this->seed(ContactMenuSeeder::class);
+
+    $group = Menu::where('label', 'Contact')->whereNull('link')->where('parent_id', 0)->first();
+
+    expect(Menu::where('parent_id', $messages->id)->count())->toBe(0)
+        ->and(Menu::find($page->id))->toBeNull()
+        ->and($distance->fresh()->parent_id)->toBe($group->id);
+
+    $sidebar = app(MenuRepository::class)->getMenu();
+
+    expect($sidebar)->toContain('href="'.route('admin.contact.index', updateUrlParams()).'"')
+        ->and($sidebar)->toContain('href="'.route('admin.suggestion.index', updateUrlParams()).'"')
+        ->and($sidebar)->toContain('href="'.route('admin.travel_distance.index', updateUrlParams()).'"');
+});
+
+it('folds the Enquiries group and the Website Contact Page group into one Contact menu', function () {
+    Menu::where('label', 'Contact')->update(['label' => 'Enquiries']);
+    $legacy = Menu::create(['label' => 'Contact Page', 'link' => null, 'parent_id' => 0, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 9, 'status' => 1]);
+    $distance = Menu::create(['label' => 'Distance Table', 'link' => 'admin.travel_distance.index', 'parent_id' => $legacy->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
+
+    $this->seed(ContactMenuSeeder::class);
+    $this->seed(ContactMenuSeeder::class);
+
+    $groups = Menu::where('parent_id', 0)->whereNull('link')->whereIn('label', ['Contact', 'Enquiries', 'Contact Page'])->get();
+
+    expect($groups)->toHaveCount(1)
+        ->and($groups->first()->label)->toBe('Contact')
+        ->and(Menu::where('parent_id', $groups->first()->id)->orderBy('sort_order')->pluck('link')->all())
+        ->toBe(['admin.contact.index', 'admin.suggestion.index', 'admin.travel_distance.index'])
+        ->and($distance->fresh()->parent_id)->toBe($groups->first()->id);
+});
+
+it('lets the Website seeder join the same Contact group whichever seeder runs first', function () {
+    $this->seed(WebsiteMenuSeeder::class);
+    $this->seed(ContactMenuSeeder::class);
+    $this->seed(WebsiteMenuSeeder::class);
+
+    $group = Menu::where('label', 'Contact')->whereNull('link')->where('parent_id', 0)->get();
+
+    expect($group)->toHaveCount(1)
+        ->and(Menu::where('label', 'Contact Page')->count())->toBe(0)
+        ->and(Menu::where('parent_id', $group->first()->id)->count())->toBe(3);
+});
+
+it('gives roles that could already read contact messages the matching suggestion permissions', function () {
+    $admin = actingAsAdmin(['admin.contact.index', 'admin.contact.view', 'admin.contact.export', 'admin.dashboard.index']);
+    $other = actingAsAdmin(['admin.dashboard.index']);
+
+    $this->seed(ContactMenuSeeder::class);
+    $this->seed(ContactMenuSeeder::class);
+
+    $granted = json_decode($admin->role->fresh()->permissions, true);
+    $untouched = json_decode($other->role->fresh()->permissions, true);
+
+    expect($granted)->toContain('admin.suggestion.index', 'admin.suggestion.view', 'admin.suggestion.export', 'admin.contact.mark_read')
+        ->and($granted)->not->toContain('admin.suggestion.delete', 'admin.suggestion.mass_delete')
+        ->and(count($granted))->toBe(count(array_unique($granted)))
+        ->and($untouched)->toBe(['admin.dashboard.index']);
 });
