@@ -15,6 +15,7 @@
     "LaravelPWA": false,
     "Management": true,
     "Mail": true,
+    "Member": true,
     "Menu": true,
     "Pages": true,
     "Passport": true,

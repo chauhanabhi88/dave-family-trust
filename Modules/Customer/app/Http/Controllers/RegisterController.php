@@ -3,6 +3,7 @@
 namespace Modules\Customer\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Modules\Core\Handler\Log;
@@ -90,17 +91,22 @@ class RegisterController extends FrontendController
             }
 
             $status = $extension->initialStatus();
-            $customer = $this->customer->create([
-                'first_name' => $request->input('first_name'),
-                'last_name' => $request->input('last_name'),
-                'email' => $request->input('email'),
-                'contact_number' => $request->input('contact_number'),
-                'password' => Hash::make((string) $request->input('password')),
-                'status' => $status,
-                'is_new' => $status === (int) config('core.enabled') ? config('customer.is_new.no') : config('customer.is_new.yes'),
-            ]);
+            // One transaction: an account must never be left without what the extension adds.
+            $customer = DB::transaction(function () use ($request, $extension, $status) {
+                $customer = $this->customer->create([
+                    'first_name' => $request->input('first_name'),
+                    'last_name' => $request->input('last_name'),
+                    'email' => $request->input('email'),
+                    'contact_number' => $request->input('contact_number'),
+                    'password' => Hash::make((string) $request->input('password')),
+                    'status' => $status,
+                    'is_new' => $status === (int) config('core.enabled') ? config('customer.is_new.no') : config('customer.is_new.yes'),
+                ]);
 
-            $extension->afterRegister($customer, $request->validated());
+                $extension->afterRegister($customer, $request->validated());
+
+                return $customer;
+            });
 
             $this->sendMail(fn () => $verificationOn ? Mail::send(new CustomerEmailVerifyMail($customer)) : null);
             $this->sendMail(fn () => Mail::send(new CustomerRegistrationAdminMail($customer)));

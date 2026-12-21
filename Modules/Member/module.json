@@ -1,0 +1,19 @@
+{
+    "name": "Member",
+    "alias": "member",
+    "description": "Member profiles, families, admin approval and the member directory.",
+    "keywords": [],
+    "priority": 42,
+    "providers": [
+        "Modules\\Member\\Providers\\MemberServiceProvider"
+    ],
+    "files": [],
+    "cache": false,
+    "depends": [
+        "core",
+        "customer",
+        "directory",
+        "mail",
+        "settings"
+    ]
+}

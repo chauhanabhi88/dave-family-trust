@@ -1,0 +1,23 @@
+{
+    "name": "abhishek/member",
+    "description": "",
+    "authors": [
+        {
+            "name": "Abhishek Chauhan",
+            "email": "abhishek@server.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Member\\": "app/",
+            "Modules\\Member\\Database\\Factories\\": "database/factories/",
+            "Modules\\Member\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

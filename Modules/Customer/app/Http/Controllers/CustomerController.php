@@ -4,9 +4,11 @@ namespace Modules\Customer\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache as FacadesCache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Modules\Core\Handler\Log;
 use Modules\Core\Http\Controllers\FrontendController;
 use Modules\Customer\Http\Requests\ChangePasswordRequest;
@@ -44,6 +46,10 @@ class CustomerController extends FrontendController
      */
     public function myaccount()
     {
+        if (Route::has('member.account.index')) {
+            return redirect()->route('member.account.index', updateUrlParams());
+        }
+
         $getCustomerInfo = $this->customer->getLoginUserInfo();
 
         return view('customer::frontend.account.myaccount', compact('getCustomerInfo'));
@@ -54,8 +60,13 @@ class CustomerController extends FrontendController
      *
      * @var string
      */
-    public function profile($locale)
+    public function profile($locale = null)
     {
+        // With the Member module, profile changes go through admin approval.
+        if (Route::has('member.account.profile')) {
+            return redirect()->route('member.account.profile', updateUrlParams());
+        }
+
         try {
             $getLoginCustomerInfo = $this->customer->getLoginUserInfo();
             if (empty($getLoginCustomerInfo)) {
@@ -80,8 +91,14 @@ class CustomerController extends FrontendController
      * @param  int  $id
      * @return Response
      */
-    public function update(ProfileRequest $request, $locale, $id)
+    public function update(ProfileRequest $request, $locale = null, $id = null)
     {
+        // This legacy form writes straight to the account, so it must not be usable once the
+        // Member module's approval queue is installed.
+        if (Route::has('member.account.profile')) {
+            return redirect()->route('member.account.profile', updateUrlParams());
+        }
+
         try {
             $getCustomerInfo = $this->customer->getLoginUserInfo();
             if (empty($getCustomerInfo)) {
@@ -125,7 +142,7 @@ class CustomerController extends FrontendController
                 $params['profile_picture'] = $params['profile_picture'];
             }
             // Account state must never be set from a member-side form.
-            $this->customer->update($customer, \Illuminate\Support\Arr::except($params, ['status', 'is_new', 'email_verified_at', 'password', 'remember_token', 'signup_type']));
+            $this->customer->update($customer, Arr::except($params, ['status', 'is_new', 'email_verified_at', 'password', 'remember_token', 'signup_type']));
 
             return redirect()->route('customer.myaccount', updateUrlParams(['type' => config('core.route_type')]))->with('success', trans('customer::customer.messages.updated_success'));
         } catch (\Throwable $e) {
@@ -135,7 +152,7 @@ class CustomerController extends FrontendController
         }
     }
 
-    public function changePassword($local)
+    public function changePassword($local = null)
     {
         return view('customer::frontend.account.changepassword');
     }
