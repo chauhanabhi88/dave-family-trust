@@ -1,0 +1,16 @@
+{
+    "name": "Management",
+    "alias": "management",
+    "description": "Past chairmen, board of trustees, committees and committee members.",
+    "keywords": [],
+    "priority": 41,
+    "providers": [
+        "Modules\\Management\\Providers\\ManagementServiceProvider"
+    ],
+    "files": [],
+    "cache": false,
+    "depends": [
+        "core",
+        "website"
+    ]
+}

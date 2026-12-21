@@ -1,0 +1,23 @@
+{
+    "name": "abhishek/management",
+    "description": "",
+    "authors": [
+        {
+            "name": "Abhishek Chauhan",
+            "email": "abhishek@server.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Management\\": "app/",
+            "Modules\\Management\\Database\\Factories\\": "database/factories/",
+            "Modules\\Management\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}

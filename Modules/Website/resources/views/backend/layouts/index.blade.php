@@ -1,7 +1,7 @@
 @extends('theme::layouts.backend.master')
 
 @section('title')
-{{ trans("website::{$entity}.titles.head") }}
+{{ trans("{$module}::{$entity}.titles.head") }}
 @endsection
 
 @section('content-header')
@@ -10,7 +10,7 @@
         <div class="page-title-header row d-none d-sm-flex">
             <div class="page-header col-sm-12 d-flex pb-4 pt-2">
                 <div class="col-sm-4">
-                    <h4 class="page-title">{{ trans("website::{$entity}.titles.head") }}</h4>
+                    <h4 class="page-title">{{ trans("{$module}::{$entity}.titles.head") }}</h4>
                 </div>
                 <div class="col-sm-8 btn-right">
                     <div class="float-right text-nowrap">

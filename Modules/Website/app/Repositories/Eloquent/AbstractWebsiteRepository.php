@@ -51,9 +51,18 @@ abstract class AbstractWebsiteRepository extends EloquentBaseRepository implemen
         return [];
     }
 
+    /**
+     * Module whose config holds this entity's block. Other modules that reuse the grid behaviour
+     * override it.
+     */
+    protected function moduleKey(): string
+    {
+        return 'website';
+    }
+
     protected function entityName(): string
     {
-        return (string) config('website.'.$this->entityKey().'.name');
+        return (string) config($this->moduleKey().'.'.$this->entityKey().'.name');
     }
 
     protected function filterValue($request, string $name)

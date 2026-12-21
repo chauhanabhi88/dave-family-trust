@@ -13,6 +13,7 @@
     "ImportReport": false,
     "Language": true,
     "LaravelPWA": false,
+    "Management": true,
     "Mail": true,
     "Menu": true,
     "Pages": true,

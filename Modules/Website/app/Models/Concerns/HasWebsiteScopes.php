@@ -18,7 +18,8 @@ trait HasWebsiteScopes
      */
     protected static function newFactory(): ?Factory
     {
-        $factory = 'Modules\\Website\\Database\\Factories\\'.class_basename(static::class).'Factory';
+        // Modules\X\Models\Y => Modules\X\Database\Factories\YFactory, so other modules can use the trait.
+        $factory = str_replace('\\Models\\', '\\Database\\Factories\\', static::class).'Factory';
 
         return class_exists($factory) ? $factory::new() : null;
     }

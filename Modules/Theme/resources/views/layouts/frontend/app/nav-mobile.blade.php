@@ -28,11 +28,36 @@
                             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" :class="expanded && 'rotate-180'" class="transition-transform"><path d="M6 9l6 6 6-6"></path></svg>
                         </button>
                         <div x-show="expanded" x-collapse x-cloak class="ml-2 flex flex-col border-l-2 border-border pl-2">
-                            @foreach ($children as $child)
-                                @if (isset($child['heading']))
-                                    <p class="mx-4 mb-1 mt-3 text-xs font-bold uppercase tracking-[0.08em] text-text-subtle">{{ $child['heading'] }}</p>
+                            {{-- A heading followed by nested links is a second-level accordion. --}}
+                            @php
+                                $entries = [];
+                                foreach ($children as $child) {
+                                    $last = count($entries) - 1;
+                                    if (! empty($child['nested']) && $last >= 0 && isset($entries[$last]['heading'])) {
+                                        $entries[$last]['items'][] = $child;
+                                    } else {
+                                        $entries[] = $child;
+                                    }
+                                }
+                            @endphp
+                            @foreach ($entries as $entry)
+                                @if (! empty($entry['items']))
+                                    <div x-data="{ open: {{ collect($entry['items'])->contains(fn ($link) => url($link['url']) === url()->current()) ? 'true' : 'false' }} }">
+                                        <button type="button" @click="open = !open" :aria-expanded="open.toString()"
+                                                class="flex w-full items-center justify-between rounded-md px-4 py-2.5 text-left text-text hover:bg-primary-soft">
+                                            {{ $entry['heading'] }}
+                                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" :class="open && 'rotate-180'" class="transition-transform"><path d="M6 9l6 6 6-6"></path></svg>
+                                        </button>
+                                        <div x-show="open" x-collapse x-cloak class="flex flex-col">
+                                            @foreach ($entry['items'] as $link)
+                                                <a href="{{ $link['url'] }}" class="rounded-md px-4 py-2.5 pl-7 font-medium text-text hover:bg-primary-soft">{{ $link['label'] }}</a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @elseif (isset($entry['heading']))
+                                    <p class="mx-4 mb-1 mt-3 text-xs font-bold uppercase tracking-[0.08em] text-text-subtle">{{ $entry['heading'] }}</p>
                                 @else
-                                    <a href="{{ $child['url'] }}" class="rounded-md px-4 py-2.5 {{ ! empty($child['nested']) ? 'pl-7 font-medium' : '' }} text-text hover:bg-primary-soft">{{ $child['label'] }}</a>
+                                    <a href="{{ $entry['url'] }}" class="rounded-md px-4 py-2.5 {{ ! empty($entry['nested']) ? 'pl-7 font-medium' : '' }} text-text hover:bg-primary-soft">{{ $entry['label'] }}</a>
                                 @endif
                             @endforeach
                         </div>
