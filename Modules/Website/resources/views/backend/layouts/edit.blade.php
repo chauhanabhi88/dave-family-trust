@@ -1,14 +1,14 @@
 @extends('theme::layouts.backend.master')
 
 @section('title')
-{{ trans("website::{$entity}.titles.edit") }}
+{{ trans("{$module}::{$entity}.titles.edit") }}
 @endsection
 
 @section('content-header')
 <div class="page-title-header row d-none d-sm-flex">
     <div class="page-header col-sm-12 d-flex pb-4 pt-2">
         <div class="col-sm-6">
-            <h4 class="page-title">{{ trans("website::{$entity}.titles.edit") }}</h4>
+            <h4 class="page-title">{{ trans("{$module}::{$entity}.titles.edit") }}</h4>
         </div>
         <div class="col-sm-6 btn-right">
             <div class="float-right">
@@ -28,7 +28,7 @@
     <div class="col-12">
         <div class="card card-info card-outline">
             <div class="card-body">
-                @include("website::backend.{$entity}.partials.form-fields")
+                @include("{$module}::backend.{$entity}.partials.form-fields")
             </div>
         </div>
     </div>

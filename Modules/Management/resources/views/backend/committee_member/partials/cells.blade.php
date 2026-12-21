@@ -1,0 +1,11 @@
+@switch($columnCode)
+        @case('photo')@include('management::backend.partials.photo-cell')@break
+        @case('name')<td>{{ wordWrapper($model->name, false, 40) }}</td>@break
+        @case('committee')<td>{{ $model->committee?->name }}</td>@break
+        @case('id')<td>{{ $model->id }}</td>@break
+        @case('status')<td>{{ $statusOptions[$model->status] ?? '' }}</td>@break
+        @case('sort_order')<td>{{ $model->sort_order }}</td>@break
+        @case('updated_at')<td>{{ getFormatedDate($model->updated_at, getGridDateFormat()) }}</td>@break
+        @default
+            <td>{{ $model->{$columnCode} ?? '' }}</td>
+@endswitch

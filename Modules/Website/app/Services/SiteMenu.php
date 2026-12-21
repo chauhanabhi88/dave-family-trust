@@ -63,15 +63,18 @@ class SiteMenu
             if ($committees->isNotEmpty()) {
                 $management[] = ['heading' => 'Committee'];
                 foreach ($committees as $committee) {
-                    $management[] = ['label' => $committee['name'], 'url' => $committee['url'], 'routes' => []];
+                    $management[] = ['label' => $committee['name'], 'url' => $committee['url'], 'routes' => [], 'nested' => true];
                 }
             }
 
-            $menu = [
-                ['label' => 'Home', 'url' => '/', 'routes' => ['homepage']],
-                ['label' => 'Management', 'url' => '#', 'routes' => ['management.*'], 'children' => $management],
-                ['label' => 'Members', 'url' => $this->url('member.directory'), 'routes' => ['member.directory', 'member.profile']],
-            ];
+            $menu = [['label' => 'Home', 'url' => '/', 'routes' => ['homepage']]];
+
+            // The group only exists while the Management module is on.
+            if (ModuleCheck::enabled('Management')) {
+                $menu[] = ['label' => 'Management', 'url' => '#', 'routes' => ['management.*'], 'children' => $management];
+            }
+
+            $menu[] = ['label' => 'Members', 'url' => $this->url('member.directory'), 'routes' => ['member.directory', 'member.profile']];
 
             $knowledge = $this->knowledgeLinks();
             if ($knowledge->isNotEmpty()) {

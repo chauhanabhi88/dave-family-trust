@@ -16,10 +16,10 @@ abstract class AbstractCacheWebsiteDecorator extends BaseCacheDecorator implemen
     /**
      * @param  WebsiteEntityRepository  $repository
      */
-    public function __construct($repository, string $configKey)
+    public function __construct($repository, string $configKey, string $moduleKey = 'website')
     {
         parent::__construct();
-        $this->entityName = config('website.'.$configKey.'.name');
+        $this->entityName = config($moduleKey.'.'.$configKey.'.name');
         $this->repository = $repository;
     }
 

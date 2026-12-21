@@ -37,6 +37,25 @@ abstract class AbstractWebsiteController extends BackendController
         return $data;
     }
 
+    /**
+     * Module that owns the entity: its config key, lang namespace and view namespace. Other
+     * modules that reuse this action set override it.
+     */
+    protected function moduleKey(): string
+    {
+        return 'website';
+    }
+
+    /**
+     * Extra variables for the create and edit forms (select options and the like).
+     *
+     * @return array<string, mixed>
+     */
+    protected function formData($model): array
+    {
+        return [];
+    }
+
     protected function routeName(string $action): string
     {
         return 'admin.'.$this->entityKey().'.'.$action;
@@ -44,12 +63,12 @@ abstract class AbstractWebsiteController extends BackendController
 
     protected function configName(): string
     {
-        return config('website.'.$this->entityKey().'.name');
+        return config($this->moduleKey().'.'.$this->entityKey().'.name');
     }
 
     protected function lang(string $key): string
     {
-        return trans('website::'.$this->entityKey().'.'.$key);
+        return trans($this->moduleKey().'::'.$this->entityKey().'.'.$key);
     }
 
     /**
@@ -64,6 +83,7 @@ abstract class AbstractWebsiteController extends BackendController
         $activeMenuId = getActiveMenuId($request, $this->routeName('index'));
 
         return [
+            'module' => $this->moduleKey(),
             'entity' => $this->entityKey(),
             'request' => $request,
             'collection' => $this->repository()->pagination($request),
@@ -102,11 +122,12 @@ abstract class AbstractWebsiteController extends BackendController
     {
         try {
             return view('website::backend.layouts.create', [
+                'module' => $this->moduleKey(),
                 'entity' => $this->entityKey(),
                 'model' => null,
                 'statusOptions' => $this->repository()->getStatusOptions(),
                 'yesNoOptions' => $this->repository()->getYesNoOptions(),
-            ]);
+            ] + $this->formData(null));
         } catch (\Throwable $e) {
             return redirect()->route($this->routeName('index'), updateUrlParams())->with('error', $e->getMessage());
         }
@@ -121,11 +142,12 @@ abstract class AbstractWebsiteController extends BackendController
             }
 
             return view('website::backend.layouts.edit', [
+                'module' => $this->moduleKey(),
                 'entity' => $this->entityKey(),
                 'model' => $model,
                 'statusOptions' => $this->repository()->getStatusOptions(),
                 'yesNoOptions' => $this->repository()->getYesNoOptions(),
-            ]);
+            ] + $this->formData($model));
         } catch (\Throwable $e) {
             return redirect()->route($this->routeName('index'), updateUrlParams())->with('error', $e->getMessage());
         }
@@ -224,7 +246,7 @@ abstract class AbstractWebsiteController extends BackendController
         try {
             $items = $this->repository()->sortList()->map(fn ($model) => ['id' => $model->id, 'label' => $this->sortLabel($model)]);
 
-            return view('website::backend.layouts.sort', ['entity' => $this->entityKey(), 'items' => $items]);
+            return view('website::backend.layouts.sort', ['module' => $this->moduleKey(), 'entity' => $this->entityKey(), 'items' => $items]);
         } catch (\Throwable $e) {
             return redirect()->route($this->routeName('index'), updateUrlParams())->with('error', $e->getMessage());
         }

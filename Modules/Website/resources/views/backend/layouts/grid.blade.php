@@ -1,5 +1,5 @@
 @php
-    $langPath = config("website.{$entity}.lang_path");
+    $langPath = config("{$module}.{$entity}.lang_path");
     $displayMassDeleteCheckbox = auth()->user()->can("admin.{$entity}.mass_delete");
 @endphp
 {{ formStart(null, 'POST', "admin.{$entity}.filters", updateUrlParams(), ['id' => 'search_frm']) }}
@@ -25,9 +25,10 @@
                     @endcan
                     @foreach ($columns as $column)
                         @continue($column['checkbox_checked'] == 0)
-                        @include("website::backend.{$entity}.partials.cells", ['columnCode' => $column['code']])
+                        @include("{$module}::backend.{$entity}.partials.cells", ['columnCode' => $column['code']])
                     @endforeach
                     <td class="sticky-action">
+                        @includeIf("{$module}::backend.{$entity}.partials.actions")
                         @can("admin.{$entity}.edit")
                             <button type="button" onclick="setLocation('{{ route("admin.{$entity}.edit", updateUrlParams([$model->id])) }}');" class="btn"><span data-placement="right" data-toggle="tooltip" title="{{ trans('core::core.labels.edit') }}"><i class="fas fa-edit"></i></span></button>
                         @endcan
