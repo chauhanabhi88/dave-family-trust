@@ -12,6 +12,10 @@ $set = function (string $key): array {
 };
 
 return [
+    // The sidebar shows a row only to roles holding its route name; editing also needs admin.block.edit.
+    'website::website.titles.home_page' => [
+        'admin.website.welcome' => 'website::website.permissions.welcome',
+    ],
     'website::important_date.titles.module' => $set('important_date'),
     'website::bulletin.titles.module' => $set('bulletin'),
     'website::travel_distance.titles.module' => $set('travel_distance'),

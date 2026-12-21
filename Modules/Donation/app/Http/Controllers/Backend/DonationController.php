@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
@@ -41,9 +42,12 @@ class DonationController extends BackendController
 
     public function index(Request $request)
     {
-        // The sidebar and dashboard link to one status.
-        if ($request->query('status') !== null) {
-            setFilterSession(config('donation.donation.name'), (string) $request->query('status'), 'status');
+        $name = config('donation.donation.name');
+        applyLinkedFilters($request, $name, ['status', 'payment_from', 'payment_to', 'verified_from', 'verified_to']);
+
+        // The sidebar's "Awaiting Verification" carries no query: it must not keep "All".
+        if ($request->query() === []) {
+            Session::forget(strtolower($name).'_filter.status');
         }
 
         return view('donation::backend.donation.index', $this->gridData($request));

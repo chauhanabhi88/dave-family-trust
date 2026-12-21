@@ -111,6 +111,7 @@ class EloquentDonationRepository extends EloquentBaseRepository implements Donat
             $select('status', $statuses, $this->statusFilter($request), 1),
             $range('date_range', 'payment', 1),
             $range('date_range', 'submitted', 1),
+            $range('date_range', 'verified', 2),
             $range('number_range', 'amount', 1),
             $text('donor_name', 2),
             $text('donor_email', 2),
@@ -178,6 +179,13 @@ class EloquentDonationRepository extends EloquentBaseRepository implements Donat
         }
         if ($to = $this->filterDate($request, 'submitted_to')) {
             $query->where('created_at', '<=', $to->endOfDay()->setTimezone(config('app.timezone')));
+        }
+
+        if ($from = $this->filterDate($request, 'verified_from')) {
+            $query->where('verified_at', '>=', $from->setTimezone(config('app.timezone')));
+        }
+        if ($to = $this->filterDate($request, 'verified_to')) {
+            $query->where('verified_at', '<=', $to->endOfDay()->setTimezone(config('app.timezone')));
         }
 
         $amountFrom = $this->filterValue($request, 'amount_from');
@@ -271,16 +279,21 @@ class EloquentDonationRepository extends EloquentBaseRepository implements Donat
     {
         return Cache::remember('dashboard.donations', now()->addMinutes(5), function () {
             $now = now(config('donation.timezone'));
-            $yearStart = Carbon::create((int) substr(FinancialYear::for($now), 0, 4), 4, 1, 0, 0, 0, config('donation.timezone'));
+            $firstYear = (int) substr(FinancialYear::for($now), 0, 4);
 
             $figures = [];
-            foreach (['today' => $now->copy()->startOfDay(), 'month' => $now->copy()->startOfMonth(), 'year' => $yearStart] as $key => $start) {
-                $row = DB::table('donation')
-                    ->where('status', config('donation.status.verified'))
-                    ->where('verified_at', '>=', $start->copy()->setTimezone(config('app.timezone')))
-                    ->selectRaw('count(*) as total, coalesce(sum(amount), 0) as amount')
-                    ->first();
+            $verified = fn () => DB::table('donation')->where('status', config('donation.status.verified'));
+            $since = fn ($start) => $verified()->where('verified_at', '>=', $start->setTimezone(config('app.timezone')));
 
+            $queries = [
+                'today' => $since($now->copy()->startOfDay()),
+                'month' => $since($now->copy()->startOfMonth()),
+                // By payment date, the same year the receipt is numbered in.
+                'year' => $verified()->whereDate('payment_date', '>=', $firstYear.'-04-01')->whereDate('payment_date', '<=', ($firstYear + 1).'-03-31'),
+            ];
+
+            foreach ($queries as $key => $query) {
+                $row = $query->selectRaw('count(*) as total, coalesce(sum(amount), 0) as amount')->first();
                 $figures[$key] = ['count' => (int) $row->total, 'amount' => (float) $row->amount];
             }
 
@@ -291,5 +304,10 @@ class EloquentDonationRepository extends EloquentBaseRepository implements Donat
     public function recentVerified(int $limit = 10): Collection
     {
         return Donation::query()->verified()->orderByDesc('verified_at')->limit($limit)->get();
+    }
+
+    public function latestPending(int $limit = 5): Collection
+    {
+        return Donation::query()->pending()->orderByDesc('id')->limit($limit)->get()->reverse()->values();
     }
 }

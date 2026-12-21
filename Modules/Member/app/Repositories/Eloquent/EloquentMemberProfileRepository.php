@@ -67,6 +67,15 @@ class EloquentMemberProfileRepository extends EloquentBaseRepository implements 
         return $query;
     }
 
+    public function countRegisteredSince(string $date): int
+    {
+        return $this->model->newQuery()
+            ->join('customer', 'customer.id', '=', 'member_profile.customer_id')
+            ->whereNull('customer.deleted_at')
+            ->whereDate('customer.created_at', '>=', $date)
+            ->count();
+    }
+
     public function getFilters(Request $request): array
     {
         $label = fn (string $field) => trans('member::member.labels.'.$field);

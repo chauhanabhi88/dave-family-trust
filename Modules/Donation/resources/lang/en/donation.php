@@ -40,6 +40,7 @@ return [
         'has_story' => 'Has story',
         'filter_payment' => 'Payment date',
         'filter_submitted' => 'Submitted on',
+        'filter_verified' => 'Verified on',
         'filter_amount' => 'Amount',
         'message' => 'Message',
         'consent' => 'Consent to be shown',

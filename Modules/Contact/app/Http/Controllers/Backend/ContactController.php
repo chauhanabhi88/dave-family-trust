@@ -31,6 +31,7 @@ class ContactController extends BackendController
     public function index(Request $request)
     {
         try {
+            applyLinkedFilters($request, config('contact.name'), ['is_read']);
 
             if (function_exists('getPerPageForModule')) {
                 $perPage = getPerPageForModule(config('contact.name'), $request->get('per_page'));
