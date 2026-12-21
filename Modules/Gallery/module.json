@@ -1,0 +1,16 @@
+{
+    "name": "Gallery",
+    "alias": "gallery",
+    "description": "Photo albums: bulk upload, cover, ordering and a public lightbox.",
+    "keywords": [],
+    "priority": 43,
+    "providers": [
+        "Modules\\Gallery\\Providers\\GalleryServiceProvider"
+    ],
+    "files": [],
+    "cache": false,
+    "depends": [
+        "core",
+        "website"
+    ]
+}

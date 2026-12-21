@@ -1,0 +1,23 @@
+{
+    "name": "abhishek/gallery",
+    "description": "",
+    "authors": [
+        {
+            "name": "Abhishek Chauhan",
+            "email": "abhishek@server.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {}
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Gallery\\": "app/",
+            "Modules\\Gallery\\Database\\Factories\\": "database/factories/",
+            "Modules\\Gallery\\Database\\Seeders\\": "database/seeders/"
+        }
+    }
+}
