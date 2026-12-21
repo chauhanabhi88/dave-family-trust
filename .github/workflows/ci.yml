@@ -35,7 +35,8 @@ jobs:
       DB_PASSWORD: root
 
     steps:
-      - uses: actions/checkout@v4
+      # v6 or later: this repository uses SHA-256 object ids, which older versions cannot fetch.
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
