@@ -2,61 +2,68 @@
 
 namespace Modules\LaravelPWA\Services;
 
+use Illuminate\Support\Facades\Route;
+use Modules\LaravelPWA\Support\PwaSettings;
+
+/**
+ * The web app manifest, built from settings.
+ */
 class ManifestService
 {
-    public function generate()
+    /**
+     * Home-screen shortcuts, shown when the route exists.
+     *
+     * @var array<string, string>
+     */
+    protected const SHORTCUTS = [
+        'member.directory' => 'Members',
+        'donation.index' => 'Donation',
+        'gallery.index' => 'Gallery',
+        'contact.index' => 'Contact Us',
+    ];
+
+    public function __construct(protected PwaIconService $icons = new PwaIconService) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function generate(): array
     {
-        $basicManifest =  [
-            'name' => config('laravelpwa.manifest.name'),
-            'short_name' => config('laravelpwa.manifest.short_name'),
-            'start_url' => asset(config('laravelpwa.manifest.start_url')),
-            'display' => config('laravelpwa.manifest.display'),
-            'theme_color' => config('laravelpwa.manifest.theme_color'),
-            'background_color' => config('laravelpwa.manifest.background_color'),
-            'orientation' =>  config('laravelpwa.manifest.orientation'),
-            'status_bar' =>  config('laravelpwa.manifest.status_bar'),
-            'splash' =>  config('laravelpwa.manifest.splash')
+        $icon = fn (string $size, string $pixels, string $purpose): array => [
+            'src' => $this->icons->url($size), 'sizes' => $pixels, 'type' => 'image/png', 'purpose' => $purpose,
         ];
-        
-        foreach (config('laravelpwa.manifest.icons') as $size => $file) {
-            $fileInfo = pathinfo($file['path']);
-            $basicManifest['icons'][] = [
-                'src' => $file['path'],
-                'type' => 'image/' . $fileInfo['extension'],
-                'sizes' => $size,
-                'purpose' => $file['purpose']
-            ];
-        }
 
-        if (config('laravelpwa.manifest.shortcuts')) {
-            foreach (config('laravelpwa.manifest.shortcuts') as $shortcut) {
-
-                if (array_key_exists("icons", $shortcut)) {
-                    $fileInfo = pathinfo($shortcut['icons']['src']);
-                    $icon = [
-                        'src' => $shortcut['icons']['src'],
-                        'type' => 'image/' . $fileInfo['extension'],
-                        'purpose' => $shortcut['icons']['purpose']
-                    ];
-                } else {
-                    $icon = [];
-                }
-
-                $basicManifest['shortcuts'][] = [
-                    'name' => trans($shortcut['name']),
-                    'description' => trans($shortcut['description']),
-                    'url' => $shortcut['url'],
-                    'icons' => [
-                        $icon
-                    ]
+        $shortcuts = [];
+        foreach (self::SHORTCUTS as $name => $label) {
+            if (Route::has($name)) {
+                $shortcuts[] = [
+                    'name' => $label,
+                    'url' => route($name, updateUrlParams(), false),
+                    'icons' => [$icon('192', '192x192', 'any')],
                 ];
             }
         }
 
-        foreach (config('laravelpwa.manifest.custom') as $tag => $value) {
-             $basicManifest[$tag] = $value;
-        }
-        return $basicManifest;
+        return [
+            'id' => '/',
+            'name' => PwaSettings::appName(),
+            'short_name' => PwaSettings::shortName(),
+            'description' => PwaSettings::description(),
+            'lang' => 'en',
+            'dir' => 'ltr',
+            'start_url' => '/?source=pwa',
+            'scope' => '/',
+            'display' => 'standalone',
+            'orientation' => 'portrait-primary',
+            'theme_color' => PwaSettings::themeColor(),
+            'background_color' => PwaSettings::backgroundColor(),
+            'categories' => ['lifestyle', 'social'],
+            'icons' => [
+                $icon('192', '192x192', 'any'),
+                $icon('512', '512x512', 'any'),
+                $icon('maskable-512', '512x512', 'maskable'),
+            ],
+            'shortcuts' => $shortcuts,
+        ];
     }
-
 }

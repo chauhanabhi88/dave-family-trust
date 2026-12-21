@@ -1,0 +1,16 @@
+{{-- Served at /serviceworker.js while the app is switched off in Settings. --}}
+// Removes the Community Trust service worker and everything it stored.
+'use strict';
+
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches
+            .keys()
+            .then((names) => Promise.all(names.filter((name) => name.startsWith('trust-')).map((name) => caches.delete(name))))
+            .then(() => self.registration.unregister())
+            .then(() => self.clients.matchAll({ type: 'window' }))
+            .then((clients) => Promise.all(clients.map((client) => client.navigate(client.url).catch(() => {})))),
+    );
+});

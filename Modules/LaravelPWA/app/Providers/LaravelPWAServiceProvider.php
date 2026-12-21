@@ -2,8 +2,11 @@
 
 namespace Modules\LaravelPWA\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\ServiceProvider;
+use Modules\LaravelPWA\Http\Middleware\NoStoreWhileMemberSignedIn;
+use Modules\LaravelPWA\Services\MetaService;
 
 class LaravelPWAServiceProvider extends ServiceProvider
 {
@@ -25,6 +28,7 @@ class LaravelPWAServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->registerDirective();
+        $this->app->make(HttpKernel::class)->appendMiddlewareToGroup('web', NoStoreWhileMemberSignedIn::class);
     }
 
     /**
@@ -64,8 +68,8 @@ class LaravelPWAServiceProvider extends ServiceProvider
         $sourcePath = __DIR__.'/../../resources/views';
 
         $this->publishes([
-            $sourcePath => $viewPath
-        ],'views');
+            $sourcePath => $viewPath,
+        ], 'views');
 
         $this->loadViewsFrom(array_map(function ($path) {
             return $path;
@@ -84,7 +88,7 @@ class LaravelPWAServiceProvider extends ServiceProvider
         if (is_dir($langPath)) {
             $this->loadTranslationsFrom($langPath, 'laravelpwa');
         } else {
-            $this->loadTranslationsFrom(__DIR__ .'/../../resources/lang', 'laravelpwa');
+            $this->loadTranslationsFrom(__DIR__.'/../../resources/lang', 'laravelpwa');
         }
     }
 
@@ -96,7 +100,7 @@ class LaravelPWAServiceProvider extends ServiceProvider
     public function registerDirective()
     {
         Blade::directive('laravelPWA', function () {
-            return (new \Modules\LaravelPWA\Services\MetaService)->render();
+            return (new MetaService)->render();
         });
     }
 

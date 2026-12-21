@@ -18,12 +18,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <x-theme::frontend.seo :title="$pageTitle" :description="$pageDescription" :image="$pageImage" :canonical="$pageCanonical" :noindex="$pageNoindex" :site="$site" />
-    @fonts(['plus-jakarta-sans', 'hind-vadodara'])
-    @vite(['resources/css/frontend.css', 'resources/js/frontend.js'])
+    {{-- Before the SEO tags: the app's theme colour wins over the default one. --}}
     @if ($pwaMetaAvailable)
         @include('laravelpwa::meta')
     @endif
+    <x-theme::frontend.seo :title="$pageTitle" :description="$pageDescription" :image="$pageImage" :canonical="$pageCanonical" :noindex="$pageNoindex" :site="$site" />
+    @fonts(['plus-jakarta-sans', 'hind-vadodara'])
+    @vite(['resources/css/frontend.css', 'resources/js/frontend.js'])
     @if (session('pwa_clear'))
         <meta name="pwa-clear" content="1">
     @endif
