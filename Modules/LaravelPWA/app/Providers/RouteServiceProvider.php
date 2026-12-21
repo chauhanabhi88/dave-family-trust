@@ -2,8 +2,8 @@
 
 namespace Modules\LaravelPWA\Providers;
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -15,45 +15,14 @@ class RouteServiceProvider extends ServiceProvider
     protected $namespace = 'Modules\LaravelPWA\Http\Controllers';
 
     /**
-     * Called before routes are registered.
-     *
-     * Register any model bindings or pattern based filters.
-     *
-     * @return void
-     */
-    public function boot()
-    {
-        parent::boot();
-    }
-
-    /**
-     * Define the routes for the application.
+     * No `{locale}` prefix: the service worker only controls the whole site when it is served
+     * from the root.
      *
      * @return void
      */
     public function map()
     {
-        if (config('core.translation_front')) {
-            $frontRoute = Route::prefix('{locale}')
-                ->middleware(['web', 'locale']);
-        } else {
-            $frontRoute = Route::middleware(['web']);
-        }
-        $frontRoute->group(function () {
-            $this->mapFrontRoutes();
-        });
-    }
-
-    /**
-     * Define the "web" routes for the application.
-     *
-     * These routes all receive session state, CSRF protection, etc.
-     *
-     * @return void
-     */
-    protected function mapFrontRoutes()
-    {
         Route::namespace($this->namespace)
-            ->group(__DIR__ . '/../../routes/front.php');
+            ->group(__DIR__.'/../../routes/front.php');
     }
 }

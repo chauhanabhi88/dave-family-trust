@@ -18,7 +18,8 @@ export function pwaInstall() {
         iosHint: false,
 
         init() {
-            if (!pwaEnabled() || window.matchMedia('(display-mode: standalone)').matches) {
+            const promptOff = !!document.querySelector('meta[name="pwa-install-prompt"][content="off"]');
+            if (!pwaEnabled() || promptOff || window.matchMedia('(display-mode: standalone)').matches) {
                 return;
             }
             const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
@@ -71,6 +72,8 @@ export function pwaUpdate({ worker = '/serviceworker.js' } = {}) {
             if (document.querySelector('meta[name="pwa-clear"]')) {
                 navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'CLEAR_PAGES' }));
             }
+            // A new version that was already waiting when this page opened.
+            this.updateReady = !!this.registration.waiting && !!navigator.serviceWorker.controller;
             this.registration.addEventListener('updatefound', () => {
                 const installing = this.registration.installing;
                 installing?.addEventListener('statechange', () => {
@@ -82,8 +85,14 @@ export function pwaUpdate({ worker = '/serviceworker.js' } = {}) {
         },
 
         refresh() {
-            this.registration?.waiting?.postMessage({ type: 'SKIP_WAITING' });
-            window.location.reload();
+            const waiting = this.registration?.waiting;
+            if (!waiting) {
+                window.location.reload();
+                return;
+            }
+            // Reload only once the new worker has taken over, or the old one serves the page again.
+            navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload(), { once: true });
+            waiting.postMessage({ type: 'SKIP_WAITING' });
         },
 
         dismiss() {
@@ -92,14 +101,48 @@ export function pwaUpdate({ worker = '/serviceworker.js' } = {}) {
     };
 }
 
+/** While offline, the forms in the page body can't be sent: say so instead of failing. */
+const guardForms = (offline) => {
+    document.querySelectorAll('main form[method="post" i]').forEach((form) => {
+        form.querySelector('[data-offline-note]')?.remove();
+        form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach((button) => {
+            if (offline && !button.disabled) {
+                button.disabled = true;
+                button.dataset.offlineDisabled = '';
+            } else if (!offline && 'offlineDisabled' in button.dataset) {
+                button.disabled = false;
+                delete button.dataset.offlineDisabled;
+            }
+        });
+        if (offline) {
+            const note = document.createElement('p');
+            note.dataset.offlineNote = '';
+            note.setAttribute('role', 'status');
+            note.className = 'mt-3 text-sm font-semibold text-accent';
+            note.textContent = 'You are offline. Connect to send this form.';
+            form.append(note);
+        }
+    });
+};
+
 /** The "You are offline" pill. */
 export function offlineGuard() {
     return {
         offline: !navigator.onLine,
 
         init() {
-            window.addEventListener('online', () => (this.offline = false));
-            window.addEventListener('offline', () => (this.offline = true));
+            const change = (offline) => {
+                this.offline = offline;
+                if (pwaEnabled()) {
+                    guardForms(offline);
+                }
+            };
+            window.addEventListener('online', () => change(false));
+            window.addEventListener('offline', () => change(true));
+            // The page may itself have been opened from the cache.
+            if (!navigator.onLine) {
+                change(true);
+            }
         },
     };
 }

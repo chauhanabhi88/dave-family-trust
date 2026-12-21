@@ -4,11 +4,14 @@
     "description": "Progressive web app functionality",
     "keywords": ["laravel", "pwa", "progressive web app"],
     "priority": 0,
+    "cache": false,
     "providers": [
         "Modules\\LaravelPWA\\Providers\\LaravelPWAServiceProvider"
     ],
     "files": [],
     "depends": [
-        "core"
+        "core",
+        "settings",
+        "theme"
     ]
 }

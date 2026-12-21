@@ -14,7 +14,7 @@
     "Gallery": true,
     "ImportReport": false,
     "Language": true,
-    "LaravelPWA": false,
+    "LaravelPWA": true,
     "Management": true,
     "Mail": true,
     "Member": true,

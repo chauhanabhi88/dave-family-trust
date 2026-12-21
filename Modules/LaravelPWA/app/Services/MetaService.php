@@ -2,11 +2,13 @@
 
 namespace Modules\LaravelPWA\Services;
 
+/**
+ * Backs the `@laravelPWA` Blade directive. The site layout includes `laravelpwa::meta` itself.
+ */
 class MetaService
 {
-    public function render()
+    public function render(): string
     {
-        return "<?php \$config = (new \Modules\LaravelPWA\Services\ManifestService)->generate(); echo \$__env->make( 'laravelpwa::meta' , ['config' => \$config])->render(); ?>";
+        return "<?php echo \$__env->make('laravelpwa::meta')->render(); ?>";
     }
-
 }

@@ -193,8 +193,12 @@ class SettingsController extends BackendController
 
             $mimes = $definition['mimes'] ?? 'jpg,jpeg,png,webp';
             $maxKb = (int) ($definition['max_kb'] ?? 2048);
-            $rules = ['file', 'mimes:'.$mimes, 'max:'.$maxKb];
-            Validator::make(['file' => $file], ['file' => $rules], [
+            // A field may add its own rules (e.g. `dimensions`) and a message for them.
+            $rules = ['file', 'mimes:'.$mimes, 'max:'.$maxKb, ...($definition['rules'] ?? [])];
+            $messages = isset($definition['dimensions_message'])
+                ? ['file.dimensions' => trans($definition['dimensions_message'])]
+                : [];
+            Validator::make(['file' => $file], ['file' => $rules], $messages + [
                 'file.*' => trans('settings::settings.messages.invalid_image', [
                     'field' => $key,
                     'types' => $mimes,
