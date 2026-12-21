@@ -27,6 +27,15 @@ return [
         'customer_name' => 'Member Name',
         'id' => 'Id',
         'created_at' => 'Created At',
+        'phone' => 'Phone',
+        'read' => 'Read',
+        'unread' => 'Unread',
+        'read_state' => 'Read state',
+        'mark_read' => 'Mark read',
+        'mark_unread' => 'Mark unread',
+        'ip_address' => 'IP address',
+        'received_at' => 'Received',
+        'read_at' => 'Read at',
     ],
     'messages' => [
         'data_invalid' => 'Resource data invalid.',
@@ -38,6 +47,7 @@ return [
         'required' => 'This field is required.',
         'password_length' => 'Please enter at least 3 characters.',
         'invalid_email' => 'Please enter a valid email address.',
+        'marked_read' => 'Messages updated.',
     ],
     'permissions' => [
         'contacts' => 'Contacts',
@@ -49,6 +59,7 @@ return [
         'delete' => 'Delete',
         'mass_delete' => 'Mass Delete',
         'view' => 'View',
+        'mark_read' => 'Mark read or unread',
     ],
     'buttons' => [
         'export' => 'Export',

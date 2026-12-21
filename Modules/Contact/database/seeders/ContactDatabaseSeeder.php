@@ -2,8 +2,8 @@
 
 namespace Modules\Contact\Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Seeder;
 
 class ContactDatabaseSeeder extends Seeder
 {
@@ -16,6 +16,7 @@ class ContactDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-        // $this->call("OthersTableSeeder");
+        $this->call(ContactMenuSeeder::class);
+        $this->call(ContactColumnSeeder::class);
     }
 }

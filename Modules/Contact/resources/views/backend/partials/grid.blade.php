@@ -21,7 +21,7 @@
             </thead>
             <tbody>
                 @forelse ($collection as $contact)
-                    <tr>
+                    <tr class="{{ $contact->isUnread() ? 'font-weight-bold' : '' }}">
                         @can('admin.contact.mass_delete')
                             
                             <td>{{ normalCheckbox('selectedCategory[]','',$errors,$contact->id  , ['class' => "select-item", 'id' => $contact->id ,'grid' => true,'data-id' => $contact->id])}}</td>
@@ -35,7 +35,9 @@
                                 $value = $contact[$columnCode] ?? null;
                             @endphp
                             @if(in_array($columnCode,['name','email']))
-                                <td>{{ wordWrapper($contact[$columnCode],false,40) }}</td>
+                                <td>{{ wordWrapper($contact[$columnCode],false,40) }}@if($columnCode == 'name' && $contact->isUnread()) <span class="badge badge-warning">{{ trans('contact::contact.labels.unread') }}</span>@endif</td>
+                            @elseif($columnCode == 'is_read')
+                                <td>{{ $contact->isUnread() ? trans('contact::contact.labels.unread') : trans('contact::contact.labels.read') }}</td>
                             @elseif($columnCode == 'created_at')
                                 <td>{{ getFormatedDate($contact->created_at, getGridDateFormat()) }}</td>
                             @else

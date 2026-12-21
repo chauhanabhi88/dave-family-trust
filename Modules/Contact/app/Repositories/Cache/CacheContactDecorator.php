@@ -24,22 +24,37 @@ class CacheContactDecorator extends BaseCacheDecorator implements ContactReposit
         return $this->repository->getFilters($request);
     }
 
-    public function pagination($request)
+    public function pagination($request, array $scope = [])
     {
         // Not cached: a per-user, per-filter grid result is written far more
         // often than it is read (see BaseCacheDecorator::paginate()).
-        return $this->repository->pagination($request);
+        return $this->repository->pagination($request, $scope);
     }
 
-    public function filter($request)
+    public function filter($request, array $scope = [])
     {
         // Not cached: returns an unexecuted Builder, which cannot be
         // serialised (see BaseCacheDecorator::allWithBuilder()).
-        return $this->repository->filter($request);
+        return $this->repository->filter($request, $scope);
     }
 
-    public function export($request)
+    public function export($request, array $scope = [])
     {
-        return $this->repository->export($request);
+        return $this->repository->export($request, $scope);
+    }
+
+    public function markRead(array $ids, bool $read, int $adminId, ?int $type = null): int
+    {
+        return $this->repository->markRead($ids, $read, $adminId, $type);
+    }
+
+    public function countUnread(int $type): int
+    {
+        return $this->repository->countUnread($type);
+    }
+
+    public function destroyScoped($request, array $scope): int
+    {
+        return $this->repository->destroyScoped($request, $scope);
     }
 }
