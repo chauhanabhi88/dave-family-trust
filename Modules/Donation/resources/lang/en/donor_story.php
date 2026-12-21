@@ -1,0 +1,58 @@
+<?php
+
+return [
+    'title' => 'Donor stories',
+    'titles' => [
+        'head' => 'Donor stories',
+        'create' => 'Add donor story',
+        'edit' => 'Edit donor story',
+        'sort' => 'Order donor stories',
+    ],
+    'labels' => [
+        'id' => 'ID',
+        'photo' => 'Photo',
+        'donor_name' => 'Name',
+        'city' => 'City',
+        'purpose' => 'Purpose',
+        'story' => 'Story',
+        'amount' => 'Amount',
+        'show_amount' => 'Show the amount',
+        'donation_date' => 'Donation date',
+        'source' => 'Source',
+        'is_featured' => 'Featured',
+        'sort_order' => 'Sort order',
+        'status' => 'Status',
+        'consent_confirmed' => 'The donor agreed to be shown on the website with this photo and text',
+        'remove_photo' => 'Remove the photo',
+        'updated_at' => 'Updated',
+    ],
+    'sources' => [
+        'website' => 'Website donation',
+        'manual' => 'Added by admin',
+    ],
+    'help' => [
+        'offline' => 'Stories for cash or cheque donations are display only. They are not recorded as donations and get no receipt.',
+        'from_donation' => 'This story comes from a website donation. The amount and date are the donation’s.',
+        'view_donation' => 'Open the donation',
+        'photo' => 'JPG, PNG or WebP. The photo is cropped from the centre to the shape shown.',
+        'characters_left' => 'characters left',
+        'show_amount_locked' => 'The donor did not agree to show the amount.',
+    ],
+    'messages' => [
+        'created_success' => 'Donor story added.',
+        'updated_success' => 'Donor story updated.',
+        'deleted_success' => 'Donor story removed.',
+        'sorted_success' => 'Order saved.',
+        'consent_required' => 'The donor’s agreement must be recorded before a story can be shown.',
+        'created_from_donation' => 'Donor story published. Check it below.',
+        'save_failed' => 'The story could not be saved. Please try again with a smaller photo.',
+    ],
+    'permissions' => [
+        'index' => 'List donor stories',
+        'filters' => 'Filter donor stories',
+        'create' => 'Add donor stories',
+        'edit' => 'Edit and order donor stories',
+        'delete' => 'Delete a donor story',
+        'mass_delete' => 'Delete several donor stories',
+    ],
+];
