@@ -1,7 +1,9 @@
 @extends('theme::layouts.frontend.app')
 
 @section('title', trans('contact::contact_front.titles.contact_us'))
-@section('description', trans('contact::contact_front.titles.contact_us').' — '.($templeName ?: config('app.name')))
+@section('description', filled($templeAddress)
+    ? \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($templeAddress), 155)
+    : trans('contact::contact_front.titles.contact_us').' — '.($templeName ?: config('app.name')))
 
 @section('content')
     <x-theme::frontend.page-header :title="trans('contact::contact_front.titles.contact_us')" :breadcrumbs="[['Home', '/'], [trans('contact::contact_front.titles.contact_us')]]" />

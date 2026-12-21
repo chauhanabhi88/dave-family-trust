@@ -6,11 +6,13 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\Management\Models\Committee;
 use Modules\Pages\Models\Pages;
 use Modules\Website\Console\PruneVisitors;
+use Modules\Website\Http\Middleware\SecurityHeaders;
 use Modules\Website\Http\Middleware\TrackVisitor;
 use Modules\Website\Models\Advertisement;
 use Modules\Website\Models\Bulletin;
@@ -53,6 +55,7 @@ class WebsiteServiceProvider extends ServiceProvider
         $this->registerMiddleware();
         $this->registerRateLimiters();
         $this->registerCommands();
+        $this->forceHttpsInProduction();
     }
 
     public function register(): void
@@ -128,7 +131,20 @@ class WebsiteServiceProvider extends ServiceProvider
 
     protected function registerMiddleware(): void
     {
-        $this->app->make(HttpKernel::class)->appendMiddlewareToGroup('web', TrackVisitor::class);
+        $kernel = $this->app->make(HttpKernel::class);
+        $kernel->appendMiddlewareToGroup('web', TrackVisitor::class);
+        $kernel->appendMiddlewareToGroup('web', SecurityHeaders::class);
+    }
+
+    /**
+     * Every generated link, redirect and emailed URL is https on the live site (04 §1).
+     * `public/.htaccess` redirects plain http requests.
+     */
+    protected function forceHttpsInProduction(): void
+    {
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
+        }
     }
 
     protected function registerRateLimiters(): void

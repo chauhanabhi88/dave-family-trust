@@ -6,7 +6,9 @@ use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+use Modules\Gallery\Repositories\GalleryAlbumRepository;
 use Modules\Website\Services\SiteMenu;
+use Modules\Website\Support\ModuleCheck;
 use Modules\Website\Support\SiteSettings;
 
 class SitemapController extends Controller
@@ -35,6 +37,12 @@ class SitemapController extends Controller
 
             foreach ($menu->committees() as $committee) {
                 $paths[] = $committee['url'];
+            }
+
+            if (ModuleCheck::enabled('Gallery') && Route::has('gallery.album')) {
+                foreach (app(GalleryAlbumRepository::class)->forIndex() as $album) {
+                    $paths[] = route('gallery.album', $album->slug, false);
+                }
             }
 
             $body = collect(array_unique($paths))

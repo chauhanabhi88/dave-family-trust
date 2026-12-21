@@ -2,10 +2,15 @@
 @php
     $site = \Modules\Theme\Support\SiteLayoutData::resolve($site ?? []);
     $siteName = $site['name'];
-    $fullTitle = $title !== '' ? $title.' | '.$siteName : $siteName;
-    $description = $description ?: \Modules\Theme\Support\SiteLayoutData::setting('meta_description', '');
+    // A page without a title of its own (the home page) is "{site} — {tagline}".
+    $tagline = (string) ($site['tagline'] ?? '');
+    $homeTitle = $tagline !== '' ? $siteName.' — '.$tagline : $siteName;
+    $fullTitle = $title !== '' ? $title.' | '.$siteName : $homeTitle;
+    $socialTitle = $title !== '' ? $title : $homeTitle;
+    $description = $description ?: \Modules\Theme\Support\SiteLayoutData::setting('default_meta_description', '');
     $canonical = $canonical ?: url()->current();
-    $imageUrl = $image ?: ($site['logo'] ?? null);
+    $imageUrl = $image ?: (\Modules\Theme\Support\SiteLayoutData::uploadedImageUrl('default_share_image') ?: ($site['logo'] ?? null));
+    $favicons = $site['favicons'] ?? [];
     $imageUrl = $imageUrl ? (\Illuminate\Support\Str::startsWith($imageUrl, ['http://', 'https://']) ? $imageUrl : url($imageUrl)) : null;
 @endphp
 <title>{{ $fullTitle }}</title>
@@ -19,7 +24,7 @@
 <meta name="theme-color" content="#0F2A44">
 <meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:type" content="{{ $type }}">
-<meta property="og:title" content="{{ $title !== '' ? $title : $siteName }}">
+<meta property="og:title" content="{{ $socialTitle }}">
 @if ($description)
     <meta property="og:description" content="{{ $description }}">
 @endif
@@ -28,11 +33,17 @@
     <meta property="og:image" content="{{ $imageUrl }}">
 @endif
 <meta name="twitter:card" content="{{ $imageUrl ? 'summary_large_image' : 'summary' }}">
-<meta name="twitter:title" content="{{ $title !== '' ? $title : $siteName }}">
+<meta name="twitter:title" content="{{ $socialTitle }}">
 @if ($description)
     <meta name="twitter:description" content="{{ $description }}">
 @endif
 @if ($imageUrl)
     <meta name="twitter:image" content="{{ $imageUrl }}">
 @endif
-<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+<link rel="icon" href="{{ $favicons['icon'] ?? asset('favicon.ico') }}" sizes="any">
+@if (! empty($favicons['png']))
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ $favicons['png'] }}">
+@endif
+@if (! empty($favicons['apple']))
+    <link rel="apple-touch-icon" href="{{ $favicons['apple'] }}">
+@endif

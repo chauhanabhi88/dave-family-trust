@@ -1,7 +1,11 @@
 @extends('theme::layouts.frontend.app')
 
 @section('title', trans('donation::frontend.titles.donate'))
-@section('description', trans('donation::frontend.description'))
+@section('description', $intro !== '' ? \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($intro), 155) : trans('donation::frontend.description'))
+{{-- The donation photo, never a QR code. --}}
+@if ($donationImage)
+    @section('seo_image', $donationImage)
+@endif
 
 @section('content')
     <x-theme::frontend.page-header :title="trans('donation::frontend.titles.donate')" :breadcrumbs="[['Home', '/'], [trans('donation::frontend.titles.donate')]]" />

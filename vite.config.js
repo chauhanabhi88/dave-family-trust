@@ -16,15 +16,20 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    preload: false,
                 }),
                 // Design Option B: UI text, and Gujarati (Hind Vadodara also carries Latin).
+                // Only the body weight is preloaded; the browser fetches the rest when a page
+                // uses it, which keeps the first load light on mobile data.
                 bunny('Plus Jakarta Sans', {
                     weights: [400, 500, 600, 700, 800],
                     subsets: ['latin', 'latin-ext'],
+                    preload: [{ weight: 400, style: 'normal' }],
                 }),
                 bunny('Hind Vadodara', {
                     weights: [400, 500, 600, 700],
                     subsets: ['gujarati', 'latin', 'latin-ext'],
+                    preload: false,
                 }),
             ],
         }),

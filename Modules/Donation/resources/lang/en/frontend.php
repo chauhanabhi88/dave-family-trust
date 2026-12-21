@@ -67,6 +67,7 @@ return [
     'wall' => [
         'make_donation' => 'Make a donation',
         'view_all' => 'View all donors',
+        'description' => 'Donors who support the Trust’s work.',
         'invitation' => 'Your support keeps the Trust’s work going. Donors who agree are shown here.',
         'empty' => 'No donors to show yet.',
     ],

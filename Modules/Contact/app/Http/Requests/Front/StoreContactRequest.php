@@ -14,6 +14,18 @@ class StoreContactRequest extends FormRequest
     }
 
     /**
+     * HTML is removed before the text is checked and stored (04 §2).
+     */
+    protected function prepareForValidation(): void
+    {
+        foreach (['name', 'content'] as $field) {
+            if (is_string($this->input($field))) {
+                $this->merge([$field => trim(strip_tags($this->input($field)))]);
+            }
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array
