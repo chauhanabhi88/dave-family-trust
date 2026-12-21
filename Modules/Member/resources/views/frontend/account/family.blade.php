@@ -21,7 +21,7 @@
                         @endif
                     </div>
                     @if ($member['pending'] !== 'removal')
-                        <div class="flex gap-2">
+                        <div class="flex w-full gap-2 sm:w-auto">
                             <x-theme::frontend.button variant="outline" x-on:click="editing = ! editing" x-bind:aria-expanded="editing">{{ trans('member::frontend.account.edit') }}</x-theme::frontend.button>
                             <form method="POST" action="{{ route('member.account.family.destroy', updateUrlParams([$member['key']])) }}" x-data x-on:submit="if (! confirm(@js(trans('member::frontend.account.remove_confirm')))) $event.preventDefault()">
                                 @csrf

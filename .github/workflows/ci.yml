@@ -1,0 +1,79 @@
+name: CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          # phpunit.xml always uses this database.
+          MYSQL_DATABASE: trust_testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+    steps:
+      # v6 or later: this repository uses SHA-256 object ids, which older versions cannot fetch.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, exif, fileinfo, gd, intl, mbstring, pdo_mysql, sodium, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - run: cp .env.example .env
+
+      - run: composer install --no-interaction --prefer-dist --no-progress
+
+      - run: php artisan key:generate
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: php artisan test --compact
+
+      # Older files are not Pint-clean, so only what the branch changed is checked.
+      - name: Code style of changed files
+        if: github.ref != 'refs/heads/master'
+        run: vendor/bin/pint --test --diff=origin/master
+
+      # Reports known advisories without failing the build until the upgrades are done.
+      - name: Dependency advisories
+        run: composer audit --no-interaction
+        continue-on-error: true

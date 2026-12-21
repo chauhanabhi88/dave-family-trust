@@ -94,7 +94,8 @@ it('uses what the Website composer supplies over the defaults', function () {
         ->toContain('Past Chairmen')
         ->toContain('Committee')
         ->toContain('Website Committee')
-        ->toContain('7</span> visitors online')
+        ->toContain('<span x-text="count">7</span>')
+        ->toContain('>visitors</span> online')
         ->toContain('rel="noopener"')
         ->toContain('Line 1<br />');
 });

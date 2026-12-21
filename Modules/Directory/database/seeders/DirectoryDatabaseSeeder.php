@@ -3,7 +3,6 @@
 namespace Modules\Directory\Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Database\Eloquent\Model;
 use Modules\Directory\Models\DirectoryCurrencySetup;
 
 class DirectoryDatabaseSeeder extends Seeder
@@ -15,6 +14,11 @@ class DirectoryDatabaseSeeder extends Seeder
      */
     public function run()
     {
+        // Only for a new installation.
+        if (DirectoryCurrencySetup::query()->exists()) {
+            return;
+        }
+
         DirectoryCurrencySetup::insert([
             [
                 'code' => 'SGD',

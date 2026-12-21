@@ -8,6 +8,9 @@
         "Modules\\Customer\\Providers\\CustomerServiceProvider"
     ],
     "files": [],
+    "migration": {
+        "seeds": ["Modules\\Customer\\Database\\Seeders\\CustomerDatabaseSeeder"]
+    },
     "cache": false,
     "depends": [
         "core"

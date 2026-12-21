@@ -84,7 +84,7 @@
                 @if (! is_null($site['visitors']))
                     <p class="flex items-center gap-2 rounded-full bg-panel px-3 py-1.5 text-white" x-data="visitorsOnline({ url: @js($site['visitors_url']), count: {{ (int) $site['visitors'] }} })" role="status">
                         <span aria-hidden="true" class="size-2 rounded-full bg-online"></span>
-                        <span><span x-text="count">{{ (int) $site['visitors'] }}</span> visitors online</span>
+                        <span><span x-text="count">{{ (int) $site['visitors'] }}</span> <span x-text="count === 1 ? 'visitor' : 'visitors'">{{ (int) $site['visitors'] === 1 ? 'visitor' : 'visitors' }}</span> online</span>
                     </p>
                 @endif
             </div>

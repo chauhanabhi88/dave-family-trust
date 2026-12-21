@@ -118,6 +118,7 @@ return [
         'number_valid' => 'Enter only Numbers.',
         'firstname_maxlength' => 'First name should be less than 255 characters.',
         'lastname_maxlength' => 'Last name should be less than 255 characters.',
+        'name_maxlength' => 'Name should be less than 255 characters.',
         'password_exist' => 'This password is same as old password.',
         'email_verification_success' => 'Your email address is verified successfully.',
         'email_verification_fail' => 'The link is invalid.',

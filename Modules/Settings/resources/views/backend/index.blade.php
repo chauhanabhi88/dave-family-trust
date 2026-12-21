@@ -66,7 +66,7 @@
                                         $first_module = $module->getLowerName();
                                         }
                                         $i++;
-                                        $elements = require_once($path.'/config/settings.php');
+                                        $elements = require($path.'/config/settings.php');
                                         
                                         $setting = $settings->getModuleSettings($module->getLowerName());
                                         $settingData = [];
