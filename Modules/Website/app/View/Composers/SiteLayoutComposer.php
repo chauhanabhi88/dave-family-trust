@@ -3,6 +3,7 @@
 namespace Modules\Website\View\Composers;
 
 use Illuminate\Contracts\View\View;
+use Modules\Website\Services\Favicons;
 use Modules\Website\Services\SiteMenu;
 use Modules\Website\Services\VisitorCounter;
 use Modules\Website\Support\SiteSettings;
@@ -15,7 +16,7 @@ use Throwable;
  */
 class SiteLayoutComposer
 {
-    public function __construct(private SiteMenu $menu, private VisitorCounter $visitors) {}
+    public function __construct(private SiteMenu $menu, private VisitorCounter $visitors, private Favicons $favicons) {}
 
     public function compose(View $view): void
     {
@@ -44,6 +45,7 @@ class SiteLayoutComposer
             ),
             'developer_credit' => (string) SiteSettings::get('developer_credit', ''),
             'developer_url' => (string) SiteSettings::get('developer_credit_url', ''),
+            'favicons' => $this->favicons->links(),
         ];
 
         if ($logo = SiteSettings::imageUrl('logo')) {

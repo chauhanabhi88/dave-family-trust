@@ -27,6 +27,9 @@
         </exclude>
     </source>
     <php>
+        <!-- The image tests hold 4000x3000 pictures in memory, more than PHP's default 128M
+             leaves once several hundred tests have run. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <!-- Never let tests read the dev config/route cache: a cached config
              would point them at the real MySQL database instead of sqlite. -->

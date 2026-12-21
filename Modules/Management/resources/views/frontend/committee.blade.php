@@ -1,7 +1,7 @@
 @extends('theme::layouts.frontend.app')
 
 @section('title', $committee->meta_title ?: $committee->name)
-@section('description', $committee->meta_description)
+@section('description', $committee->meta_description ?: \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish(html_entity_decode(strip_tags((string) $committee->description), ENT_QUOTES | ENT_HTML5, 'UTF-8')), 155))
 
 @section('content')
     <x-theme::frontend.page-header :title="$committee->name" :breadcrumbs="[['Home', '/'], [trans('management::frontend.titles.management')], [trans('management::frontend.titles.committee')], [$committee->name]]" />

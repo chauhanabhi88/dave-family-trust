@@ -165,3 +165,19 @@ it('shows the distance table in order and only enabled rows', function () {
 
     expect(strpos($html, 'Ahmedabad'))->toBeLessThan(strpos($html, 'Surat'));
 });
+
+it('removes html from a contact message and a suggestion before storing', function () {
+    $this->post(route('contact.store'), contactPayload(['name' => '<b>Asha</b> Patel', 'content' => 'Hello <script>alert(1)</script><em>there</em>']))
+        ->assertSessionHas('success');
+    $this->post(route('suggestion.store'), contactPayload(['name' => '<i>Ravi</i>', 'content' => '<a href="http://spam.example">More seating</a>']))
+        ->assertSessionHasNoErrors();
+
+    expect(Contact::where('type', Contact::TYPE_CONTACT)->firstOrFail()->only(['name', 'content']))->toBe(['name' => 'Asha Patel', 'content' => 'Hello alert(1)there'])
+        ->and(Contact::latest('id')->firstOrFail()->only(['name', 'content']))->toBe(['name' => 'Ravi', 'content' => 'More seating']);
+});
+
+it('refuses a message that is nothing but html', function () {
+    $this->post(route('contact.store'), contactPayload(['content' => '<p></p><br>']))->assertSessionHasErrors('content');
+
+    expect(Contact::count())->toBe(0);
+});

@@ -2,10 +2,13 @@
     use Modules\Theme\Support\SiteLayoutData;
 
     $site = SiteLayoutData::resolve($site ?? []);
-    $pageTitle = trim($__env->yieldContent('title')) ?: ($title ?? '');
-    $pageDescription = trim($__env->yieldContent('description')) ?: ($description ?? null);
-    $pageImage = trim($__env->yieldContent('seo_image')) ?: ($image ?? null);
-    $pageCanonical = trim($__env->yieldContent('canonical')) ?: ($canonical ?? null);
+    // `@section('name', $value)` already escapes its value and the component escapes again,
+    // so the entities are decoded here or "Terms & Conditions" reads "Terms &amp; Conditions".
+    $section = fn (string $name): string => html_entity_decode(trim($__env->yieldContent($name)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $pageTitle = $section('title') ?: ($title ?? '');
+    $pageDescription = $section('description') ?: ($description ?? null);
+    $pageImage = $section('seo_image') ?: ($image ?? null);
+    $pageCanonical = $section('canonical') ?: ($canonical ?? null);
     $pageNoindex = trim($__env->yieldContent('noindex')) !== '' || ! empty($noindex);
     $pwaMetaAvailable = \Nwidart\Modules\Facades\Module::isEnabled('LaravelPWA') && view()->exists('laravelpwa::meta');
 @endphp
@@ -16,7 +19,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <x-theme::frontend.seo :title="$pageTitle" :description="$pageDescription" :image="$pageImage" :canonical="$pageCanonical" :noindex="$pageNoindex" :site="$site" />
-    @fonts
+    @fonts(['plus-jakarta-sans', 'hind-vadodara'])
     @vite(['resources/css/frontend.css', 'resources/js/frontend.js'])
     @if ($pwaMetaAvailable)
         @include('laravelpwa::meta')

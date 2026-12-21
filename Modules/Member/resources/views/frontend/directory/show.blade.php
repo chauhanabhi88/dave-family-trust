@@ -22,6 +22,9 @@
 
 @section('title', $name)
 @section('description', $subtitle)
+@if ($profile->photo_url)
+    @section('seo_image', $profile->photo_url)
+@endif
 
 @section('content')
     <x-theme::frontend.page-header :title="$name" :breadcrumbs="[['Home', '/'], [trans('member::frontend.titles.members'), route('member.directory', updateUrlParams())], [$name]]" />

@@ -1,6 +1,7 @@
 @extends('theme::layouts.frontend.app')
 
 @section('title', $heading)
+@section('description', trans('donation::frontend.wall.description'))
 
 @section('content')
     <x-theme::frontend.page-header :title="$heading" :breadcrumbs="[['Home', '/'], [$heading]]" />

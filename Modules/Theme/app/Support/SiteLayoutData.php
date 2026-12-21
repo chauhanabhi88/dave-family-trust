@@ -3,6 +3,7 @@
 namespace Modules\Theme\Support;
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -33,6 +34,7 @@ class SiteLayoutData
             'name' => $name,
             'tagline' => self::setting('tagline', ''),
             'logo' => self::logoUrl(),
+            'favicons' => [],
             'email' => self::setting('header_email', ''),
             'phones' => self::phones(self::setting('header_phones', '')),
             'menu' => self::defaultMenu(),
@@ -92,6 +94,20 @@ class SiteLayoutData
 
         try {
             return getImageUrl(['module' => 'website', 'image' => $logo]) ?: null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * URL of an image uploaded through Settings (a path on the public disk), or null.
+     */
+    public static function uploadedImageUrl(string $key): ?string
+    {
+        $path = self::setting($key);
+
+        try {
+            return $path !== '' && Storage::disk('public')->exists($path) ? Storage::disk('public')->url($path) : null;
         } catch (Throwable) {
             return null;
         }

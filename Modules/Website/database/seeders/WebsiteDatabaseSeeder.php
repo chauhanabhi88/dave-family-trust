@@ -20,6 +20,7 @@ class WebsiteDatabaseSeeder extends Seeder
             WebsiteMenuSeeder::class,
             WebsiteColumnSeeder::class,
             WebsiteCronSeeder::class,
+            BackupCronSeeder::class,
         ]);
     }
 }

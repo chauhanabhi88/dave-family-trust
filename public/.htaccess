@@ -5,6 +5,18 @@
 
     RewriteEngine On
 
+    # HTTPS only on the live site. localhost, private-network addresses, one-word host names and
+    # *.local / *.test stay on http so development keeps working. /.well-known is left for AutoSSL.
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} \.
+    RewriteCond %{HTTP_HOST} !^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.) [NC]
+    RewriteCond %{HTTP_HOST} !\.(localhost|local|test)(:[0-9]+)?$ [NC]
+    RewriteCond %{REQUEST_URI} !/\.well-known/
+    RewriteCond %{HTTP_HOST} ^([^:]+)
+    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -22,4 +34,28 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Browser caching of static files. Pages are served by PHP and keep their own headers.
+# Built assets have a hash in their name; uploads get a new name each time; module assets don't,
+# so they are re-checked daily to pick up a deploy.
+<IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "/build/assets/" TRUST_STATIC_YEAR
+    SetEnvIf Request_URI "/storage/" TRUST_STATIC_MONTH
+    SetEnvIf Request_URI "/modules/" TRUST_STATIC_DAY
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable" env=TRUST_STATIC_YEAR
+    Header set Cache-Control "public, max-age=2592000" env=TRUST_STATIC_MONTH
+    Header set Cache-Control "public, max-age=86400" env=TRUST_STATIC_DAY
+    Header set X-Content-Type-Options "nosniff" env=TRUST_STATIC_YEAR
+    Header set X-Content-Type-Options "nosniff" env=TRUST_STATIC_MONTH
+    Header set X-Content-Type-Options "nosniff" env=TRUST_STATIC_DAY
+</IfModule>
+
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript text/javascript application/json application/manifest+json image/svg+xml
+    </IfModule>
 </IfModule>

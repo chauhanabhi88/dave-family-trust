@@ -47,6 +47,14 @@ return [
             'report' => false,
         ],
 
+        // Database backups. No url and no `serve`: nothing here is reachable over the web.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
