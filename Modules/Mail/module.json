@@ -8,6 +8,9 @@
         "Modules\\Mail\\Providers\\MailServiceProvider"
     ],
     "files": [],
+    "migration": {
+        "seeds": ["Modules\\Mail\\Database\\Seeders\\MailDatabaseSeeder"]
+    },
     "cache": false,
     "depends": [
         "core"

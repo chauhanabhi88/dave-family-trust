@@ -54,7 +54,7 @@ class DashboardStatsService
                     'key' => 'customers',
                     'label' => trans('dashboard::dashboard.labels.total_customers'),
                     'count' => Customer::whereNull('deleted_at')->count(),
-                    'today' => Customer::whereDate('created_at', today())->whereNull('deleted_at')->count(),
+                    'today' => Customer::where('created_at', '>=', $this->startOfToday())->whereNull('deleted_at')->count(),
                     'icon' => 'mdi mdi-account-multiple',
                     'color' => 'primary',
                     'route' => $membersRoute,
@@ -66,7 +66,7 @@ class DashboardStatsService
                     'key' => 'contacts',
                     'label' => trans('dashboard::dashboard.labels.total_enquiries'),
                     'count' => Contact::count(),
-                    'today' => Contact::whereDate('created_at', today())->count(),
+                    'today' => Contact::where('created_at', '>=', $this->startOfToday())->count(),
                     'icon' => 'mdi mdi-email-outline',
                     'color' => 'success',
                     'route' => 'admin.contact.index',
@@ -314,6 +314,14 @@ class DashboardStatsService
         foreach (['stat_cards', 'monthly_trend', 'content_status', 'donations'] as $key) {
             Cache::forget('dashboard.'.$key);
         }
+    }
+
+    /**
+     * Midnight of the Trust's day, in the UTC that created_at is stored in.
+     */
+    protected function startOfToday(): Carbon
+    {
+        return Carbon::now(config('website.timezone', 'Asia/Kolkata'))->startOfDay()->utc();
     }
 
     protected function donations(): ?DonationRepository

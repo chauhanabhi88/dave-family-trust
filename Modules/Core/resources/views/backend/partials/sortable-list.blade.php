@@ -19,8 +19,8 @@
             @endforeach
         </ul>
         <div class="mt-3">
-            <button type="button" id="sortable-list-save" class="btn btn-primary">{{ trans('core::core.labels.save_order') }}</button>
-            <a href="{{ $backRoute }}" class="btn btn-secondary">{{ trans('core::core.labels.back') }}</a>
+            <button type="button" id="sortable-list-save" class="btn btn-primary">{{ trans('core::core.buttons.save_order') }}</button>
+            <a href="{{ $backRoute }}" class="btn btn-secondary">{{ trans('core::core.buttons.back') }}</a>
             <span id="sortable-list-status" class="ml-3" role="status"></span>
         </div>
     </div>

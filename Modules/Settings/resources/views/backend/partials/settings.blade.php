@@ -4,27 +4,28 @@ $i = 0;
 @forelse ($elements as $group => $items)
 @php
 $group = trans($group);
-$moduleName = str_replace(" ", "_", $group);
+// Not from the heading: a comma or bracket in it would break the selector that opens the section.
+$panelId = 'collapse_'.$module->getLowerName().'_'.$i;
 @endphp
 <div class="accordion md-accordion" id="accordionEx" role="tablist" aria-multiselectable="true">
     <div class="card">
-        <div class="card-header change-pointer collapsed" role="tab" id="headingOne1" data-toggle="collapse" data-target="#collapse_{{ $moduleName }}_{{ $i }}" aria-expanded="true">
+        <div class="card-header change-pointer collapsed" role="tab" id="headingOne1" data-toggle="collapse" data-target="#{{ $panelId }}" aria-expanded="true">
             <a class="btn-tool">
                 <h3 class="mb-0">{{ trans($group) }}</h3>
             </a>
             <div class="card-tools">
-                <button type="button" class="btn btn-tool filterAccordian {{ ($i == 0) ? '' : 'collapsed' }}" aria-expanded="true" aria-controls="collapse_{{ $moduleName }}_{{ $i }}" data-toggle="collapse" data-target="#collapse_{{ $moduleName }}_{{ $i }}"></button>
+                <button type="button" class="btn btn-tool filterAccordian {{ ($i == 0) ? '' : 'collapsed' }}" aria-expanded="true" aria-controls="{{ $panelId }}" data-toggle="collapse" data-target="#{{ $panelId }}"></button>
             </div>
         </div>
-        <!-- <a data-toggle="collapse" href="#collapse_{{ $moduleName }}_{{ $i }}">
+        <!-- <a data-toggle="collapse" href="#{{ $panelId }}">
             <div class="card-header" role="tab" id="headingOne1">
                 <h3 class="ttl-filter">{{ trans($group) }}</h3>
                 <div class="card-tools">
-                    <button type="button" class="btn btn-tool filterAccordian {{ ($i == 0) ? '' : 'collapsed' }}" data-toggle="collapse" href="#collapse_{{ $moduleName }}_{{ $i }}" aria-expanded="true" aria-controls="collapse_{{ $moduleName }}_{{ $i }}"></button>
+                    <button type="button" class="btn btn-tool filterAccordian {{ ($i == 0) ? '' : 'collapsed' }}" data-toggle="collapse" href="#{{ $panelId }}" aria-expanded="true" aria-controls="{{ $panelId }}"></button>
                 </div>
             </div>
         </a> -->
-        <div id="collapse_{{ $moduleName }}_{{ $i }}" class="collapse {{ ($i == 0) ? 'show' : '' }}" role="tabpanel" aria-labelledby="headingOne1" data-parent="#accordionEx">
+        <div id="{{ $panelId }}" class="collapse {{ ($i == 0) ? 'show' : '' }}" role="tabpanel" aria-labelledby="headingOne1" data-parent="#accordionEx">
             <div class="card-body table-responsive">
                 <div class="col-lg-12">
                     @foreach($items as $fieldName => $item)

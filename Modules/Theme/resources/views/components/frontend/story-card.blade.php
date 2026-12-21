@@ -1,5 +1,5 @@
 @props(['image' => null, 'thumb' => null, 'alt' => '', 'fit' => 'cover', 'eyebrow' => null, 'title', 'text' => null, 'meta' => null, 'href' => null, 'external' => false])
-<li class="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%] xl:w-[23.5%]">
+<li class="relative w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%] xl:w-[23.5%]">
     <article>
         <div class="aspect-[5/6] overflow-hidden rounded-lg {{ $image ? 'bg-placeholder' : 'flex items-center justify-center bg-primary-soft' }}">
             @if ($image)

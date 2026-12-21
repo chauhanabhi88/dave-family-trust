@@ -13,15 +13,19 @@ class ThemeDatabaseSeeder extends Seeder
      * @return void
      */
     public function run()
-    {  
-        try{
-            $theme = new Theme();
+    {
+        // The Theme screen reads and writes row 1.
+        if (Theme::query()->exists()) {
+            return;
+        }
+
+        try {
+            $theme = new Theme;
+            $theme->id = 1;
             $theme->setting = '{".main-header":"navbar-light navbar-white",".nav-sidebar":"nav-child-indent"}';
             $theme->save();
-        }
-        catch (\Throwable $e) 
-        {
-            echo "error", $e->getMessage();
+        } catch (\Throwable $e) {
+            echo 'error', $e->getMessage();
         }
     }
 }

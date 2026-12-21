@@ -163,3 +163,15 @@ it('still renders when the Donation module is off', function () {
         ->and($data['recentDonations'])->toBeNull();
     $this->get(route('admin.dashboard.index'))->assertDontSee('Donations verified today');
 });
+
+it('counts today from midnight in India, not from midnight UTC', function () {
+    // 01:00 on 22 December in India is still 21 December in UTC.
+    $this->travelTo('2026-12-21 19:30:00');
+    Contact::factory()->create(['created_at' => '2026-12-21 19:00:00']); // 00:30 today in India
+    Contact::factory()->create(['created_at' => '2026-12-21 18:00:00']); // 23:30 yesterday in India
+    Cache::flush();
+
+    $card = collect(app(DashboardStatsService::class)->getStatCards())->firstWhere('key', 'contacts');
+
+    expect($card['today'])->toBe(1)->and($card['count'])->toBe(2);
+});
