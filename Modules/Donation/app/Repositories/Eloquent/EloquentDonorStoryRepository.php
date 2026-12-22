@@ -95,9 +95,16 @@ class EloquentDonorStoryRepository extends AbstractWebsiteRepository implements 
         $limit ??= (int) DonationSettings::get('donor_wall_count');
 
         // One cached list, long enough for any caller; emptied by every change to a story.
-        $stories = Cache::rememberForever('donation.wall', fn () => DonorStory::query()->forWall()->limit(60)->get());
+        // Plain rows, not models: a file or database cache gives objects back unreadable
+        // (cache.serializable_classes is false).
+        $rows = Cache::get('donation.wall');
 
-        return $stories->take(max(0, $limit))->values();
+        if (! is_array($rows)) {
+            $rows = DonorStory::query()->forWall()->limit(60)->get()->map->getAttributes()->all();
+            Cache::forever('donation.wall', $rows);
+        }
+
+        return DonorStory::hydrate(array_slice($rows, 0, max(0, $limit)));
     }
 
     public function paginatePublic(int $perPage = 12): LengthAwarePaginator

@@ -1,0 +1,59 @@
+name: Release package
+
+# Builds the folder that goes on the server: production vendor/ and public/build, without tests
+# or development files. Run it from the Actions tab, or push a tag such as v1.0.0, then download
+# the artifact. It uploads nothing to any server.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: bcmath, exif, fileinfo, gd, intl, mbstring, pdo_mysql, sodium, zip
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      # Only so that Composer's package discovery can start the app. It is not packaged.
+      - run: cp .env.example .env
+
+      - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - run: php artisan key:generate
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Collect the files for the server
+        run: |
+          rsync -a ./ ../release/ \
+            --exclude=.git --exclude=.github --exclude=node_modules \
+            --exclude=/.env --exclude=/tests --exclude='/Modules/*/tests' --exclude=/phpunit.xml \
+            --exclude=/public/hot --exclude='/bootstrap/cache/*.php' \
+            --exclude='/storage/framework/lsp-*.php' --exclude='/storage/logs/*.log'
+          git rev-parse HEAD > ../release/VERSION
+          mv ../release release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trust-release-${{ github.sha }}
+          path: release
+          include-hidden-files: true
+          retention-days: 30

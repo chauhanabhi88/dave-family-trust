@@ -11,6 +11,11 @@ use Modules\User\Models\User;
 class UserDatabaseSeeder extends Seeder
 {
     /**
+     * Hash of the development password. website:golive-check refuses a live account that has it.
+     */
+    public const STOCK_PASSWORD_HASH = '$2y$10$l3I4AT/nB7xVAFZdhFkLCOKRxN6Njhs1DRd7prsTY8v4HyZgcBGsW';
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -34,7 +39,7 @@ class UserDatabaseSeeder extends Seeder
                 'name' => 'Admin',
                 'email' => $email,
                 'email_verified_at' => null,
-                'password' => $password ? Hash::make($password) : '$2y$10$l3I4AT/nB7xVAFZdhFkLCOKRxN6Njhs1DRd7prsTY8v4HyZgcBGsW',
+                'password' => $password ? Hash::make($password) : self::STOCK_PASSWORD_HASH,
                 'status' => '1',
                 'remember_token' => null,
                 'deleted_at' => null,

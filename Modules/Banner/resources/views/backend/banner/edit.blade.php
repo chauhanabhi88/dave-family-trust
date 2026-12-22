@@ -83,6 +83,7 @@
 
 @stop
 @push('js-stack')
+@include('banner::backend.banner.partials.home-slider-limit')
 <script type="text/javascript">
   jQuery(document).ready(function() {
     $.validator.setDefaults({
@@ -126,7 +127,7 @@
     });
     
     jQuery.validator.addMethod("lettersOnly", function(value, element) {
-        const hasLetter = /[A-Za-z]/.test(value);
+        const hasLetter = /\p{L}/u.test(value);
 
         return this.optional(element) || (hasLetter);
     }, "Please enter a valid name with at least one letter");
@@ -159,11 +160,11 @@
   $.validator.addMethod("valid_image", function(value, element) {
     if (typeof($(element)[0].files[0]) != 'undefined') {
       var file_size = ($(element)[0].files[0].size / 1024);
-      var maxImageSize = "{{settings('banner', 'max_upload_size')}}";
+      var maxImageSize = bannerMaxImageSize();
       if (maxImageSize != '' && typeof(maxImageSize) != 'undefined') {
         var maxFileSize = (1024 * maxImageSize);
         if (file_size > maxFileSize) {
-          msg = "{{trans('core::core.validation-message.image.max-size',['size'=>settings('banner', 'max_upload_size')])}}";
+          msg = @js(trans('core::core.validation-message.image.max-size', ['size' => '__SIZE__'])).replace('__SIZE__', maxImageSize);
           return false;
         }
       }

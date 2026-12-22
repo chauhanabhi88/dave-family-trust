@@ -154,3 +154,17 @@ it('needs the edit permission to reorder', function () {
 
     $this->get(route('admin.banner.sort'))->assertForbidden();
 });
+
+it('gives both forms the home-slider size limit for the browser check', function () {
+    actingAsAdmin();
+    $banner = makeBanner($this->slider);
+
+    foreach ([route('admin.banner.create'), route('admin.banner.edit', $banner->id)] as $url) {
+        $this->get($url)->assertOk()
+            ->assertSee("var homeSliderGroupId = '{$this->slider->id}'", false)
+            ->assertSee('var homeSliderMaxMb = 5;', false)
+            ->assertSee('var maxImageSize = bannerMaxImageSize();', false)
+            // The title check accepts Gujarati, not only English letters.
+            ->assertSee('/\p{L}/u.test(value)', false);
+    }
+});
