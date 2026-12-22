@@ -46,7 +46,7 @@ $image_extension = config('asgard.banner.config.defualt_image_type') ? (!empty(s
 <div class="image-note">
     <li>{{ trans("banner::banner.help.home_slider_image") }}</li>
 </div>
-<div class="image-note">
+<div class="image-note js-banner-image-note">
     <lh><b>{{trans("core::core.image-note.label")}}</b></lh>
     <li>{{trans("core::core.image-note.max-size",['size'=>$image_max_size])}}</li>
     <li>{{trans("core::core.image-note.file-type",['file_type'=>$image_extension])}}</li>

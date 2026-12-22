@@ -112,7 +112,7 @@ class BannerController extends BackendController
             $uploadLimit = settings('banner', 'max_upload_size');
             $imageTypes = $this->getImageTypes();
 
-            return view('banner::backend.banner.create', compact('statusOptions', 'bannerGroups', 'imageTypes', 'uploadLimit', 'languageOptions'));
+            return view('banner::backend.banner.create', compact('statusOptions', 'bannerGroups', 'imageTypes', 'uploadLimit', 'languageOptions') + ['homeSliderGroupId' => $this->homeSliderGroupId()]);
         } catch (\Throwable $e) {
             return redirect()->route('admin.dashboard.index', updateUrlParams())->with('error', $e->getMessage());
         }
@@ -195,7 +195,7 @@ class BannerController extends BackendController
             $uploadLimit = settings('banner', 'max_upload_size');
             $imageTypes = $this->getImageTypes();
 
-            return view('banner::backend.banner.edit', compact('banner', 'statusOptions', 'bannerGroups', 'uploadLimit', 'imageTypes', 'languageOptions'));
+            return view('banner::backend.banner.edit', compact('banner', 'statusOptions', 'bannerGroups', 'uploadLimit', 'imageTypes', 'languageOptions') + ['homeSliderGroupId' => $this->homeSliderGroupId()]);
         } catch (\Throwable $e) {
             return redirect()->route('admin.banner.index', updateUrlParams())->with('error', $e->getMessage());
         }

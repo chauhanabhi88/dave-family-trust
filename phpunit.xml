@@ -39,6 +39,8 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
+        <!-- As a real store does, so a cached object shows up as broken here too. -->
+        <env name="CACHE_ARRAY_SERIALIZE" value="true"/>
         <!-- Legacy migrations (dropForeign by name) cannot run on SQLite, so tests use a
              dedicated MySQL database. Host and credentials come from .env; the database
              name is forced here so a test run can never touch the dev "trust" database. -->

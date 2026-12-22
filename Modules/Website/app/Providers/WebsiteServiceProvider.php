@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Modules\Management\Models\Committee;
 use Modules\Pages\Models\Pages;
+use Modules\Website\Console\GoLiveCheck;
 use Modules\Website\Console\PruneVisitors;
 use Modules\Website\Http\Middleware\SecurityHeaders;
 use Modules\Website\Http\Middleware\TrackVisitor;
@@ -155,7 +156,7 @@ class WebsiteServiceProvider extends ServiceProvider
 
     protected function registerCommands(): void
     {
-        $this->commands([PruneVisitors::class]);
+        $this->commands([GoLiveCheck::class, PruneVisitors::class]);
     }
 
     public function provides(): array
