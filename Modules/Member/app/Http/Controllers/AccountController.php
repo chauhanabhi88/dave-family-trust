@@ -13,7 +13,6 @@ use Modules\Member\Services\ChangeRequestService;
 use Modules\Member\Services\MemberRegistrar;
 use Modules\Member\Services\MemberSettings;
 use Modules\Member\Services\ProfileSnapshot;
-use Modules\Member\Support\LocationOptions;
 use Modules\Member\Support\ProfileRules;
 
 /**
@@ -44,7 +43,7 @@ class AccountController extends FrontendController
         ]);
     }
 
-    public function editProfile(LocationOptions $locations): View
+    public function editProfile(): View
     {
         $profile = $this->profile();
         $pending = $profile->pendingRequest();
@@ -54,8 +53,6 @@ class AccountController extends FrontendController
             'pending' => $pending,
             'values' => $this->snapshot->proposed($profile, $pending),
             'photoUrl' => $this->snapshot->proposedPhotoUrl($profile, $pending),
-            'countries' => $locations->countries(),
-            'states' => $locations->statesByCountry(),
         ]);
     }
 
@@ -123,7 +120,7 @@ class AccountController extends FrontendController
      */
     private function familyData(FamilyMemberRequest $request): array
     {
-        return $request->safe()->only(['name', 'relationship', 'date_of_birth']);
+        return $request->safe()->only(ProfileSnapshot::FAMILY_FIELDS);
     }
 
     private function toFamily(string $type, string $message): RedirectResponse

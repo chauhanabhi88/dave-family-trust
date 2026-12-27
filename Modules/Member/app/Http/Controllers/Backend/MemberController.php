@@ -21,7 +21,6 @@ use Modules\Member\Models\MemberProfile;
 use Modules\Member\Repositories\MemberProfileRepository;
 use Modules\Member\Services\AdminMemberService;
 use Modules\Member\Services\MemberActivity;
-use Modules\Member\Support\LocationOptions;
 
 class MemberController extends BackendController
 {
@@ -76,9 +75,9 @@ class MemberController extends BackendController
         ]);
     }
 
-    public function create(LocationOptions $locations)
+    public function create()
     {
-        return view('member::backend.member.create', $this->formData(null, $locations));
+        return view('member::backend.member.create', $this->formData(null));
     }
 
     public function store(AdminMemberRequest $request): RedirectResponse
@@ -105,12 +104,12 @@ class MemberController extends BackendController
         }
     }
 
-    public function edit(Request $request, LocationOptions $locations)
+    public function edit(Request $request)
     {
         $profile = $this->find($request->id);
         $profile->load('family');
 
-        return view('member::backend.member.edit', $this->formData($profile, $locations));
+        return view('member::backend.member.edit', $this->formData($profile));
     }
 
     public function update(AdminMemberRequest $request): RedirectResponse
@@ -254,13 +253,11 @@ class MemberController extends BackendController
     /**
      * @return array<string, mixed>
      */
-    private function formData(?MemberProfile $profile, LocationOptions $locations): array
+    private function formData(?MemberProfile $profile): array
     {
         return [
             'profile' => $profile,
             'customer' => $profile?->customer,
-            'countries' => $locations->countries(),
-            'states' => $locations->statesByCountry(),
             'hasPending' => (bool) $profile?->pendingRequest(),
         ];
     }

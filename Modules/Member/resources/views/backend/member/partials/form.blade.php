@@ -3,13 +3,15 @@
 
     $date = fn ($value) => $value?->format('d-m-Y');
     $genders = ['' => trans('member::member.form.select')] + collect(config('member.genders'))->map(fn ($code) => trans('member::member.genders.'.$code))->all();
-    $country = old('member.country_code', $profile->country_code ?? 'IN');
-    $state = old('member.state_code', $profile->state_code ?? '');
+    $maritalStatuses = ['' => trans('member::member.form.select')] + MemberFamily::maritalStatusOptions();
     $rows = old('family', $profile ? $profile->family->map(fn ($relative) => [
         'id' => $relative->id,
         'name' => $relative->name,
         'relationship' => $relative->relationship,
         'date_of_birth' => $date($relative->date_of_birth),
+        'marital_status' => $relative->marital_status,
+        'education' => $relative->education,
+        'occupation' => $relative->occupation,
         'thumb' => $relative->thumb_url,
     ])->all() : []);
     $text = fn (string $field, int $max, string $class = 'form-control') => normalText("member[{$field}]", "member::member.labels.{$field}", $errors, $profile->{$field} ?? null, ['class' => $class, 'maxlength' => $max]);
@@ -18,9 +20,11 @@
 <div class="row">
     <div class="col-md-6">
         {{ normalText('member[first_name]', 'member::member.labels.first_name', $errors, $customer->first_name ?? null, ['class' => 'form-control required', 'maxlength' => 100]) }}
+        {{ normalText('member[middle_name]', 'member::member.labels.middle_name', $errors, $customer->middle_name ?? null, ['class' => 'form-control', 'maxlength' => 100]) }}
         {{ normalText('member[last_name]', 'member::member.labels.last_name', $errors, $customer->last_name ?? null, ['class' => 'form-control required', 'maxlength' => 100]) }}
         @if ($customer)
             <div class="form-group"><label>{{ trans('member::member.labels.email') }}</label><input type="email" class="form-control" value="{{ $customer->email }}" disabled></div>
+            <div class="form-group"><label>{{ trans('member::member.labels.username') }}</label><input type="text" class="form-control" value="{{ $customer->username }}" disabled></div>
         @else
             {{ normalInputOfType('email', 'member[email]', 'member::member.labels.email', $errors, null, ['class' => 'form-control required', 'maxlength' => 191]) }}
         @endif
@@ -57,13 +61,14 @@
     <div class="col-md-6">
         {{ normalSelect('member[gender]', 'member::member.labels.gender', $errors, $genders, $profile->gender ?? null, ['class' => 'custom-select']) }}
         {{ normalText('member[date_of_birth]', 'member::member.labels.date_of_birth', $errors, $date($profile->date_of_birth ?? null), ['class' => 'form-control jquery-datepicker']) }}
-        {{ $text('location', 150) }}
-        {{ $text('city', 100) }}
-        {{ normalSelect('member[country_code]', 'member::member.labels.country_code', $errors, $countries, $country, ['class' => 'custom-select required', 'id' => 'member_country']) }}
+        {{ normalSelect('member[marital_status]', 'member::member.labels.marital_status', $errors, $maritalStatuses, $profile->marital_status ?? null, ['class' => 'custom-select']) }}
+        {{ normalText('member[family_number]', 'member::member.labels.family_number', $errors, $profile->family_number ?? null, ['class' => 'form-control', 'maxlength' => 6]) }}
+        {{ $text('gotra', 100) }}
+        {{ $text('alternate_mobile', 15) }}
         <div class="form-group">
-            <label for="member_state">{{ trans('member::member.labels.state_code') }}</label>
-            <select name="member[state_code]" id="member_state" class="custom-select" data-selected="{{ $state }}"></select>
-            @error('member.state_code')<label class="error">{{ $message }}</label>@enderror
+            <label for="member_home_address">{{ trans('member::member.labels.home_address') }}</label>
+            <textarea name="member[home_address]" id="member_home_address" class="form-control" rows="3" maxlength="500">{{ old('member.home_address', $profile->home_address ?? '') }}</textarea>
+            @error('member.home_address')<label class="error">{{ $message }}</label>@enderror
         </div>
     </div>
 
@@ -89,7 +94,7 @@
 </div>
 
 <hr>
-<h5>{{ trans('member::member.labels.family') }}</h5>
+<h5 class="mt-4 mb-3">{{ trans('member::member.labels.family') }}</h5>
 @if ($errors->has('family.*'))
     <div class="alert alert-danger">
         @foreach ($errors->get('family.*') as $messages)
@@ -97,13 +102,16 @@
         @endforeach
     </div>
 @endif
-<div class="table-responsive">
-    <table class="table table-bordered" id="family-table">
+<div class="table-responsive mb-3">
+    <table class="table table-bordered mb-0" id="family-table">
         <thead>
             <tr>
                 <th>{{ trans('member::member.labels.name') }}</th>
                 <th>{{ trans('member::member.labels.relationship') }}</th>
                 <th>{{ trans('member::member.labels.date_of_birth') }}</th>
+                <th>{{ trans('member::member.labels.marital_status') }}</th>
+                <th>{{ trans('member::member.labels.education') }}</th>
+                <th>{{ trans('member::member.labels.occupation') }}</th>
                 <th>{{ trans('member::member.labels.photo') }}</th>
                 <th>{{ trans('member::member.form.remove_family') }}</th>
             </tr>
@@ -115,7 +123,7 @@
         </tbody>
     </table>
 </div>
-<button type="button" class="btn btn-secondary" id="add-family">{{ trans('member::member.form.add_family') }}</button>
+<button type="button" class="btn btn-secondary mb-3" id="add-family">{{ trans('member::member.form.add_family') }}</button>
 <template id="family-template">
     @include('member::backend.member.partials.family-row', ['index' => '__INDEX__', 'row' => []])
 </template>
@@ -123,22 +131,6 @@
 @push('js-stack')
 <script type="text/javascript">
     jQuery(document).ready(function() {
-        var states = @json($states);
-        var placeholder = @json(trans('member::member.form.select'));
-        var $country = jQuery('#member_country');
-        var $state = jQuery('#member_state');
-
-        function fillStates(selected) {
-            var list = states[$country.val()] || [];
-            $state.empty().append(jQuery('<option>').val('').text(placeholder));
-            jQuery.each(list, function(i, state) {
-                $state.append(jQuery('<option>').val(state.code).text(state.name));
-            });
-            $state.val(selected || '').prop('disabled', list.length === 0);
-        }
-        fillStates($state.data('selected'));
-        $country.on('change', function() { fillStates(''); });
-
         var next = jQuery('#family-table tbody tr').length;
         jQuery('#add-family').on('click', function() {
             jQuery('#family-table tbody').append(jQuery('#family-template').html().replace(/__INDEX__/g, next++));

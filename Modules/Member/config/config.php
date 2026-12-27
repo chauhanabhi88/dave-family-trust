@@ -15,6 +15,8 @@ return [
 
     'genders' => [1 => 'male', 2 => 'female', 3 => 'other'],
 
+    'marital_statuses' => [1 => 'unmarried', 2 => 'married', 3 => 'widowed', 4 => 'divorced'],
+
     'relationships' => [
         'father', 'mother', 'wife', 'husband', 'son', 'daughter', 'brother', 'sister', 'grandfather',
         'grandmother', 'grandson', 'granddaughter', 'daughter_in_law', 'son_in_law', 'other',
@@ -44,4 +46,10 @@ return [
     'placeholder_email_suffix' => '.invalid',
 
     'import_max_errors' => 500,
+
+    /*
+     * Password given to imported members and to members an admin adds without one. Everyone
+     * knows it, so set MEMBER_DEFAULT_PASSWORD to an empty value to use random ones instead.
+     */
+    'default_password' => env('MEMBER_DEFAULT_PASSWORD', 'abcd@123'),
 ];

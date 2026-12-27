@@ -30,6 +30,9 @@ $viewPassword = !empty(settings('core', 'view_password')) ? settings('core', 'vi
                                 {{ normalText("customer[first_name]","customer::customer.labels.first_name", $errors,null,["class" => "form-control required"])}}
                             </div>
                             <div class="col-md-6">
+                                {{ normalText("customer[middle_name]","customer::customer.labels.middle_name", $errors,null,["class" => "form-control"])}}
+                            </div>
+                            <div class="col-md-6">
                                 {{ normalText("customer[last_name]","customer::customer.labels.last_name", $errors,null,["class" => "form-control required"])}}
                             </div>
                         </div>

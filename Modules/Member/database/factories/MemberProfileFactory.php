@@ -25,8 +25,6 @@ class MemberProfileFactory extends Factory
             'customer_id' => Customer::factory(),
             'slug' => fake()->unique()->slug(3),
             'gender' => 1,
-            'city' => fake()->city(),
-            'country_code' => 'IN',
             'approval_status' => config('member.approval_status.approved'),
             'approved_at' => now(),
         ];

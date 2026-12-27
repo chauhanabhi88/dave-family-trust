@@ -28,7 +28,7 @@ class CustomerRegistrationAdminMail extends Mailable
             (string) settings('mail', 'recipient_admin_email'),
             [
                 'customer_id' => $customer->id,
-                'customer_name' => trim($customer->first_name.' '.$customer->last_name),
+                'customer_name' => $customer->full_name,
                 'customer_email' => $customer->email,
                 'customer_contact' => $customer->contact_number,
                 'review_url' => route('admin.customer.edit', updateUrlParams([$customer->id])),

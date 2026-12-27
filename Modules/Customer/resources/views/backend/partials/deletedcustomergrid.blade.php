@@ -61,7 +61,7 @@
                                 <td>{{ getFormatedDate($customer[$columnCode], getGridDateFormat()) }}</td>
                         @elseif(in_array($columnCode, ['first_name','email']))
                         @php
-                            $value = $columnCode == 'first_name' ? $customer->first_name." ".$customer->last_name : $customer[$columnCode];
+                            $value = $columnCode == 'first_name' ? $customer->full_name : $customer[$columnCode];
                         @endphp
                                 <td>{{ wordWrapper($value) }}</td>
                         @else

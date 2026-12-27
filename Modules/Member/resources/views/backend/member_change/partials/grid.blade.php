@@ -25,7 +25,7 @@
                         @continue($column['checkbox_checked'] == 0)
                         @switch($column['code'])
                             @case('id')<td>{{ $model->id }}</td>@break
-                            @case('name')<td>{{ $customer->first_name }} {{ $customer->last_name }}</td>@break
+                            @case('name')<td>{{ $customer->full_name }}</td>@break
                             @case('email')<td>{{ $customer->email }}</td>@break
                             @case('type')<td><span class="badge badge-{{ $model->isRegistration() ? 'warning' : 'info' }}">{{ trans('member::member_change.types.'.$model->type) }}</span></td>@break
                             @case('changed_fields')<td class="text-wrap">@foreach ($model->changeLabels() as $label)<span class="badge badge-light border mr-1">{{ $label }}</span>@endforeach</td>@break

@@ -1,16 +1,13 @@
 @extends('theme::layouts.frontend.app')
 
 @php
-    $name = trim($profile->customer->first_name.' '.$profile->customer->last_name);
-    $subtitle = collect([$profile->designation, $profile->city])->filter()->implode(' · ');
+    $name = $profile->customer->full_name;
+    $subtitle = (string) $profile->designation;
     // The date of birth is private: only the age is ever sent to the page.
     $details = collect([
         'gender' => $profile->gender ? trans('member::member.genders.'.config('member.genders.'.$profile->gender)) : null,
         'age' => $profile->age,
-        'location' => $profile->location,
-        'city' => $profile->city,
-        'state_code' => getStateName((string) $profile->country_code, $profile->state_code),
-        'country_code' => getCountryNameByCode($profile->country_code),
+        'gotra' => $profile->gotra,
         'education' => $profile->education,
         'occupation' => $profile->occupation,
         'designation' => $profile->designation,
@@ -31,7 +28,7 @@
 
     <div class="container-site max-w-4xl py-10">
         <div class="mb-8 flex flex-wrap items-center gap-5">
-            <x-theme::frontend.avatar :src="$profile->photo_url ?? $defaultAvatar" :name="$name" :size="128" />
+            <x-theme::frontend.avatar :src="$profile->photo_url ?? $defaultAvatar" :name="$profile->customer->first_name.' '.$profile->customer->last_name" :size="128" />
             @if ($subtitle)
                 <p class="text-lg font-semibold text-text-muted">{{ $subtitle }}</p>
             @endif

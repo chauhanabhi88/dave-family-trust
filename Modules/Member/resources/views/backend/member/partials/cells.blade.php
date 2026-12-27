@@ -1,10 +1,9 @@
 @switch($columnCode)
     @case('id')<td>{{ $model->id }}</td>@break
     @case('photo')<td><x-theme::frontend.avatar :src="$model->thumb_url" :name="$model->customer->first_name.' '.$model->customer->last_name" :size="44" /></td>@break
-    @case('name')<td>{{ $model->customer->first_name }} {{ $model->customer->last_name }}</td>@break
+    @case('name')<td>{{ $model->customer->full_name }}</td>@break
     @case('email')<td>{{ $model->customer->email }}</td>@break
     @case('mobile')<td>{{ $model->customer->contact_number }}</td>@break
-    @case('city')<td>{{ $model->city }}</td>@break
     @case('approval_status')
         <td><span class="badge badge-{{ [1 => 'secondary', 2 => 'warning', 3 => 'success', 4 => 'danger'][$model->approval_status] ?? 'secondary' }}">{{ trans('member::member.approval.'.$model->approval_status) }}</span></td>
         @break

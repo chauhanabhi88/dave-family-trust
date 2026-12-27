@@ -3,8 +3,8 @@
 namespace Modules\Customer\Repositories\Eloquent;
 
 use Illuminate\Support\Facades\Cache as FacadesCache;
-use Illuminate\Support\Facades\DB;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
+use Modules\Customer\Models\Customer;
 use Modules\Customer\Repositories\CustomerOnlineOfflineLogRepository;
 
 class EloquentCustomerOnlineOfflineLogRepository extends EloquentBaseRepository implements CustomerOnlineOfflineLogRepository
@@ -160,7 +160,7 @@ class EloquentCustomerOnlineOfflineLogRepository extends EloquentBaseRepository 
 
         $whereCond = $request->get('name', getSessionFilter(config('customer.cache.customer_online_offline_log'), 'name'));
         if ($whereCond !== null) {
-            $collection->where(DB::raw("CONCAT(first_name,' ',last_name)"), 'LIKE', '%'.$whereCond.'%');
+            Customer::whereNameLike($collection, '%'.$whereCond.'%');
         }
 
         $whereCond = $request->get('email', getSessionFilter(config('customer.cache.customer_online_offline_log'), 'email'));

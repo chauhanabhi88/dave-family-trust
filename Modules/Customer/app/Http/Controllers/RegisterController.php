@@ -95,6 +95,7 @@ class RegisterController extends FrontendController
             $customer = DB::transaction(function () use ($request, $extension, $status) {
                 $customer = $this->customer->create([
                     'first_name' => $request->input('first_name'),
+                    'middle_name' => $request->input('middle_name'),
                     'last_name' => $request->input('last_name'),
                     'email' => $request->input('email'),
                     'contact_number' => $request->input('contact_number'),

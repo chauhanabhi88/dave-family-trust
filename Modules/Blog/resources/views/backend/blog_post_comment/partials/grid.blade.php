@@ -41,7 +41,7 @@
                         @elseif(in_array($columnCode,['subject','first_name','status','title']))
                         @php
                             $value = $columnCode == 'first_name' 
-                                    ?  $comment->first_name. " " .$comment->last_name
+                                    ?  \Modules\Customer\Models\Customer::joinName($comment->first_name, $comment->middle_name, $comment->last_name)
                                     :  ($columnCode == 'status' 
                                         ? (isset($statusOptions) && !empty($statusOptions) ? wordWrapper($statusOptions[$comment->status]) : " ")
                                         : $comment['code']);

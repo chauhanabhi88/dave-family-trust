@@ -51,7 +51,7 @@ class SubmitDonation
                 'donor_name' => $data['donor_name'],
                 'donor_email' => $data['donor_email'],
                 'donor_phone' => $data['donor_phone'],
-                'donor_city' => $data['donor_city'] ?? null,
+                'donor_address' => $data['donor_address'] ?? null,
                 'customer_id' => $member?->id,
                 'amount' => $data['amount'],
                 'payment_method' => (int) $data['payment_method'],

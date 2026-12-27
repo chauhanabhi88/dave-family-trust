@@ -13,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder;
 
 /**
- * The accounts export. Names and cities are typed by the public, so every text cell is written
+ * The accounts export. Names and addresses are typed by the public, so every text cell is written
  * as text and never as a formula; only the amount is a number.
  */
 class DonationsExport extends DefaultValueBinder implements FromArray, ShouldAutoSize, WithCustomValueBinder, WithHeadings
@@ -23,7 +23,7 @@ class DonationsExport extends DefaultValueBinder implements FromArray, ShouldAut
      */
     private const COLUMNS = [
         'reference', 'receipt_no', 'payment_date', 'verified_at', 'donor_name', 'donor_email', 'donor_phone',
-        'donor_city', 'amount', 'payment_method', 'upi_reference', 'status', 'verified_by', 'receipt_emailed_at', 'story',
+        'donor_address', 'amount', 'payment_method', 'upi_reference', 'status', 'verified_by', 'receipt_emailed_at', 'story',
     ];
 
     /**
@@ -49,7 +49,7 @@ class DonationsExport extends DefaultValueBinder implements FromArray, ShouldAut
                 $donation->donor_name,
                 $donation->donor_email,
                 $donation->donor_phone,
-                (string) $donation->donor_city,
+                (string) $donation->donor_address,
                 (float) $donation->amount,
                 $donation->payment_method_label,
                 (string) $donation->upi_reference,

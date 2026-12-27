@@ -23,16 +23,18 @@ class MemberProfile extends Model
     protected $table = 'member_profile';
 
     protected $fillable = [
-        'customer_id', 'slug', 'photo', 'photo_thumb', 'gender', 'date_of_birth', 'location', 'city',
-        'state_code', 'country_code', 'education', 'occupation', 'designation', 'employer_name',
+        'customer_id', 'slug', 'photo', 'photo_thumb', 'gender', 'date_of_birth',
+        'education', 'occupation', 'designation', 'employer_name',
         'business_address', 'business_phone', 'about_me', 'approval_status', 'approved_at',
-        'approved_by', 'imported_at',
+        'approved_by', 'imported_at', 'family_number', 'gotra', 'marital_status', 'home_address', 'alternate_mobile',
     ];
 
     protected function casts(): array
     {
         return [
             'gender' => 'integer',
+            'family_number' => 'integer',
+            'marital_status' => 'integer',
             'date_of_birth' => 'date',
             'approval_status' => 'integer',
             'approved_at' => 'datetime',

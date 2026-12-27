@@ -4,6 +4,7 @@ namespace Modules\Member\Exports;
 
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use Modules\Member\Models\MemberFamily;
 use Modules\Member\Models\MemberProfile;
 
 /**
@@ -12,12 +13,14 @@ use Modules\Member\Models\MemberProfile;
 class MembersExport implements WithMultipleSheets
 {
     public const PROFILE_COLUMNS = [
-        'id', 'first_name', 'last_name', 'email', 'mobile', 'gender', 'age', 'date_of_birth', 'location', 'city',
-        'state', 'country', 'education', 'occupation', 'designation', 'employer_name', 'business_address',
-        'business_phone', 'about_me', 'approval_status', 'account_status', 'email_verified', 'registered_at',
+        'id', 'first_name', 'middle_name', 'last_name', 'email', 'username', 'mobile', 'gender', 'age', 'date_of_birth',
+        'education', 'occupation', 'designation', 'employer_name', 'business_address',
+        'business_phone', 'about_me', 'family_number', 'gotra', 'marital_status', 'home_address',
+        'alternate_mobile', 'approval_status', 'account_status', 'email_verified', 'registered_at',
     ];
 
-    public const FAMILY_COLUMNS = ['member_id', 'member_name', 'name', 'relationship', 'age', 'date_of_birth'];
+    public const FAMILY_COLUMNS = ['member_id', 'member_name', 'name', 'relationship', 'age', 'date_of_birth', 'marital_status',
+        'education', 'occupation'];
 
     /**
      * @param  Collection<int, MemberProfile>  $profiles  with customer and family loaded
@@ -47,16 +50,14 @@ class MembersExport implements WithMultipleSheets
             return [
                 $profile->id,
                 $customer->first_name,
+                $customer->middle_name,
                 $customer->last_name,
                 $customer->email,
+                $customer->username,
                 $customer->contact_number,
                 $profile->gender ? trans('member::member.genders.'.config('member.genders.'.$profile->gender)) : '',
                 $profile->age,
                 $date($profile->date_of_birth),
-                $profile->location,
-                $profile->city,
-                getStateName((string) $profile->country_code, $profile->state_code),
-                getCountryNameByCode($profile->country_code),
                 $profile->education,
                 $profile->occupation,
                 $profile->designation,
@@ -64,6 +65,11 @@ class MembersExport implements WithMultipleSheets
                 $profile->business_address,
                 $profile->business_phone,
                 $profile->about_me,
+                $profile->family_number,
+                $profile->gotra,
+                MemberFamily::maritalStatusLabelFor($profile->marital_status),
+                $profile->home_address,
+                $profile->alternate_mobile,
                 trans('member::member.approval.'.$profile->approval_status),
                 trans('member::member.account.'.$status),
                 trans('core::core.options.yesno.'.($customer->email_verified_at ? 'yes' : 'no')),
@@ -79,11 +85,14 @@ class MembersExport implements WithMultipleSheets
     {
         return $this->profiles->flatMap(fn (MemberProfile $profile) => $profile->family->map(fn ($relative) => [
             $profile->id,
-            trim($profile->customer->first_name.' '.$profile->customer->last_name),
+            $profile->customer->full_name,
             $relative->name,
             $relative->relationship_label,
             $relative->age,
             $relative->date_of_birth?->format('d-m-Y'),
+            MemberFamily::maritalStatusLabelFor($relative->marital_status),
+            $relative->education,
+            $relative->occupation,
         ]))->values()->all();
     }
 }

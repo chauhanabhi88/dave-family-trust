@@ -89,6 +89,6 @@ class MemberNotifier
 
     private function name(Customer $customer): string
     {
-        return trim($customer->first_name.' '.$customer->last_name);
+        return $customer->full_name;
     }
 }

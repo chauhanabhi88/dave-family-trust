@@ -142,17 +142,6 @@ return [
         ],
     ],
     'website::settings.groups.contact' => [
-        'temple_name' => [
-            'label' => 'website::settings.fields.temple_name.label',
-            'type' => 'text',
-            'storage' => 'db',
-        ],
-        'temple_address' => [
-            'label' => 'website::settings.fields.temple_address.label',
-            'type' => 'textarea',
-            'storage' => 'db',
-            'comment' => 'website::settings.fields.temple_address.comment',
-        ],
         'contact_phones' => [
             'label' => 'website::settings.fields.contact_phones.label',
             'type' => 'textarea',
@@ -170,27 +159,6 @@ return [
             'type' => 'text',
             'storage' => 'db',
             'comment' => 'website::settings.fields.map_embed_url.comment',
-        ],
-        'travel_by_bus' => [
-            'label' => 'website::settings.fields.travel_by_bus.label',
-            'type' => 'textarea',
-            'storage' => 'db',
-        ],
-        'travel_by_train' => [
-            'label' => 'website::settings.fields.travel_by_train.label',
-            'type' => 'textarea',
-            'storage' => 'db',
-        ],
-        'travel_by_flight' => [
-            'label' => 'website::settings.fields.travel_by_flight.label',
-            'type' => 'textarea',
-            'storage' => 'db',
-        ],
-        'distance_heading' => [
-            'label' => 'website::settings.fields.distance_heading.label',
-            'type' => 'text',
-            'storage' => 'db',
-            'default' => 'Distance from Amran',
         ],
     ],
     'website::settings.groups.home' => [

@@ -53,8 +53,8 @@ it('escapes a title and description once, not twice', function () {
         ->not->toContain('&amp;#039;');
 });
 
-it('describes the contact page with the temple address', function () {
-    setModuleSettings('website', ['temple_address' => "Amran village,\nJamnagar district"]);
+it('describes the contact page with the office address', function () {
+    setModuleSettings('website', ['office_address' => "Amran village,\nJamnagar district"]);
 
     expect(headOf('/contact-us'))->toContain('<meta name="description" content="Amran village, Jamnagar district">');
 });

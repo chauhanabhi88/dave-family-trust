@@ -24,9 +24,9 @@
           <tr>
             <td>
               @can('admin.customer.edit')
-              <a href="{{ route('admin.customer.edit', updateUrlParams(['id' => $customer->id])) }}">{{ trim($customer->first_name . ' ' . $customer->last_name) }}</a>
+              <a href="{{ route('admin.customer.edit', updateUrlParams(['id' => $customer->id])) }}">{{ $customer->full_name }}</a>
               @else
-              {{ trim($customer->first_name . ' ' . $customer->last_name) }}
+              {{ $customer->full_name }}
               @endcan
             </td>
             <td>{{ $customer->email }}</td>

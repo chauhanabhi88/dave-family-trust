@@ -13,6 +13,16 @@
     </td>
     <td><input type="text" name="family[{{ $index }}][date_of_birth]" value="{{ $row['date_of_birth'] ?? '' }}" class="form-control family-date" autocomplete="off"></td>
     <td>
+        <select name="family[{{ $index }}][marital_status]" class="custom-select" aria-label="{{ trans('member::member.labels.marital_status') }}">
+            <option value="">{{ trans('member::member.form.select') }}</option>
+            @foreach (\Modules\Member\Models\MemberFamily::maritalStatusOptions() as $key => $label)
+                <option value="{{ $key }}" @selected((string) ($row['marital_status'] ?? '') === (string) $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </td>
+    <td><input type="text" name="family[{{ $index }}][education]" value="{{ $row['education'] ?? '' }}" class="form-control" maxlength="150" aria-label="{{ trans('member::member.labels.education') }}"></td>
+    <td><input type="text" name="family[{{ $index }}][occupation]" value="{{ $row['occupation'] ?? '' }}" class="form-control" maxlength="150" aria-label="{{ trans('member::member.labels.occupation') }}"></td>
+    <td>
         @if (! empty($row['thumb']))
             <img src="{{ $row['thumb'] }}" alt="" width="48" height="48" style="object-fit:cover">
         @endif

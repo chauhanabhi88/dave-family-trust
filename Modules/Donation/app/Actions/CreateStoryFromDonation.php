@@ -37,7 +37,8 @@ class CreateStoryFromDonation
         $story->fill([
             'source' => config('donation.story_sources.website'),
             'donor_name' => trim((string) ($fields['donor_name'] ?? '')) ?: $donation->donor_name,
-            'city' => trim((string) (array_key_exists('city', $fields) ? $fields['city'] : $donation->donor_city)) ?: null,
+            // Public, so only what the admin typed: never taken from the donor's address.
+            'city' => trim((string) ($fields['city'] ?? '')) ?: null,
             'purpose' => trim((string) ($fields['purpose'] ?? '')) ?: null,
             'story' => mb_substr($text, 0, 500) ?: null,
             'amount' => $donation->amount,

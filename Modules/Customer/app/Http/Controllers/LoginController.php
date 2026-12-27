@@ -2,6 +2,7 @@
 
 namespace Modules\Customer\Http\Controllers;
 
+use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ use Modules\Customer\Http\Requests\LoginRequest;
 use Modules\Customer\Models\Customer;
 use Modules\Customer\Repositories\CustomerLoginLogRepository;
 use Modules\Customer\Support\LoginGateResult;
+use Modules\Customer\Support\LoginIdentifier;
 
 class LoginController extends FrontendController
 {
@@ -43,7 +45,9 @@ class LoginController extends FrontendController
     public function postLogin(LoginRequest $request)
     {
         try {
-            $throttleKey = $this->throttleKey($request);
+            $identifier = (string) $request->input($this->username());
+            $customer = Customer::whereLogin($identifier)->first();
+            $throttleKey = $this->throttleKey($request, $customer);
 
             if (RateLimiter::tooManyAttempts($throttleKey, $this->maxAttempts)) {
                 return $this->backToLogin(trans('customer::customer.messages.too_many_attempts', [
@@ -51,14 +55,12 @@ class LoginController extends FrontendController
                 ]));
             }
 
-            $customer = Customer::where('email', $request->email)->first();
-
             /* a soft-deleted member keeps the address reserved */
-            if (! $customer && Customer::onlyTrashed()->where('email', $request->email)->exists()) {
+            if (! $customer && Customer::onlyTrashed()->whereLogin($identifier)->exists()) {
                 return $this->backToLogin(trans('customer::customer.messages.soft_delete_email_msg'));
             }
 
-            /* unknown email and wrong password give the same message, so nothing is disclosed */
+            /* unknown account and wrong password give the same message, so nothing is disclosed */
             if (! $customer || ! Hash::check((string) $request->password, (string) $customer->password)) {
                 RateLimiter::hit($throttleKey, $this->decayMinutes * 60);
 
@@ -151,7 +153,7 @@ class LoginController extends FrontendController
     /**
      * Get the guard to be used during authentication.
      *
-     * @return \Illuminate\Contracts\Auth\StatefulGuard
+     * @return StatefulGuard
      */
     protected function guard()
     {
@@ -166,9 +168,12 @@ class LoginController extends FrontendController
             ->with('error', $message);
     }
 
-    private function throttleKey(Request $request): string
+    /** Counted per account, so switching between email and username does not buy more tries. */
+    private function throttleKey(Request $request, ?Customer $customer): string
     {
-        return 'customer-login|'.strtolower((string) $request->input($this->username())).'|'.$request->ip();
+        $account = $customer->email ?? LoginIdentifier::normalize((string) $request->input($this->username()));
+
+        return 'customer-login|'.strtolower($account).'|'.$request->ip();
     }
 
     private function resendVerificationMail(Customer $customer): void

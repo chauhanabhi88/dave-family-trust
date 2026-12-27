@@ -39,10 +39,10 @@ it('puts a website signup into the approval queue without publishing anything', 
     expect((int) $customer->status)->toBe(config('core.disabled'))
         ->and($profile->approval_status)->toBe(config('member.approval_status.pending'))
         ->and($profile->approved_at)->toBeNull()
-        ->and($profile->city)->toBeNull()
+        ->and($profile->gotra)->toBeNull()
         ->and($profile->photo)->toBeNull()
         ->and($request->isRegistration())->toBeTrue()
-        ->and($request->payload['profile']['city'])->toBe('Rajkot');
+        ->and($request->payload['profile']['gotra'])->toBe('Rajkot');
 
     Storage::disk('public')->assertExists($request->payload['profile']['photo']['path']);
     Mail::assertSent(CustomerEmailVerifyMail::class);
@@ -75,7 +75,7 @@ it('lets the member log in and appear in the directory once approved', function 
 
     $profile->refresh();
     expect($profile->approved_at)->not->toBeNull()
-        ->and($profile->city)->toBe('Rajkot')
+        ->and($profile->gotra)->toBe('Rajkot')
         ->and((int) $profile->customer->status)->toBe(config('core.enabled'));
     Storage::disk('public')->assertExists($profile->photo);
     Storage::disk('public')->assertExists($profile->photo_thumb);

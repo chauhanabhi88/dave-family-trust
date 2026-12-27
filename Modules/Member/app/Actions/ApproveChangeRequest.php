@@ -10,6 +10,7 @@ use Modules\Member\Models\MemberProfile;
 use Modules\Member\Services\MemberActivity;
 use Modules\Member\Services\MemberNotifier;
 use Modules\Member\Services\MemberPhotos;
+use Modules\Member\Services\ProfileSnapshot;
 
 /**
  * Publish a pending request. Approving a registration also lets the member log in.
@@ -139,7 +140,7 @@ class ApproveChangeRequest
                 'name' => $entry['name'],
                 'relationship' => $entry['relationship'],
                 'date_of_birth' => $entry['date_of_birth'] ?? null,
-            ];
+            ] + array_intersect_key($entry, array_flip(ProfileSnapshot::FAMILY_OPTIONAL_FIELDS));
 
             $photo = $entry['photo'] ?? null;
             if ($photo !== null) {

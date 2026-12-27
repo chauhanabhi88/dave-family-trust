@@ -13,7 +13,6 @@ class WebsiteDatabaseSeeder extends Seeder
         $this->call([
             WebsiteSettingsSeeder::class,
             ImportantDateSeeder::class,
-            TravelDistanceSeeder::class,
             SampleContentSeeder::class,
             HomeSliderGroupSeeder::class,
             HomeWelcomeBlockSeeder::class,

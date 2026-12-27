@@ -17,7 +17,7 @@ class MemberRegistrationExtension implements RegistrationExtension
 
     public function rules(): array
     {
-        return ProfileRules::registration((string) request()->input('country_code'));
+        return ProfileRules::registration();
     }
 
     public function attributes(): array
@@ -30,7 +30,7 @@ class MemberRegistrationExtension implements RegistrationExtension
         $photo = $validated['photo'] ?? null;
         $values = ProfileRules::values($validated);
         // Name and mobile are already on the customer row.
-        unset($values['first_name'], $values['last_name'], $values['contact_number']);
+        unset($values['first_name'], $values['middle_name'], $values['last_name'], $values['contact_number']);
 
         $this->registrar->pending($customer, $values, $photo instanceof UploadedFile ? $photo : null);
         $this->notifier->registrationReceived($customer);

@@ -8,7 +8,9 @@ use Modules\Customer\Contracts\LoginGate;
 use Modules\Customer\Contracts\RegistrationExtension;
 use Modules\Customer\Contracts\StatusChangeGuard;
 use Modules\Customer\Models\Customer;
+use Modules\Member\Console\ImportFamilyBook;
 use Modules\Member\Console\PrunePendingFiles;
+use Modules\Member\Console\SetDefaultPassword;
 use Modules\Member\Http\Middleware\DirectoryAccess;
 use Modules\Member\Http\Middleware\EnsureApprovedMember;
 use Modules\Member\Models\MemberChangeRequest;
@@ -32,7 +34,7 @@ class MemberServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-        $this->commands([PrunePendingFiles::class]);
+        $this->commands([PrunePendingFiles::class, ImportFamilyBook::class, SetDefaultPassword::class]);
 
         $router->aliasMiddleware('member.directory_access', DirectoryAccess::class);
         $router->aliasMiddleware('member.approved', EnsureApprovedMember::class);

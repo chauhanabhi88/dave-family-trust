@@ -5,6 +5,7 @@ namespace Modules\Member\Repositories\Eloquent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
+use Modules\Customer\Models\Customer;
 use Modules\Member\Repositories\MemberProfileRepository;
 
 class EloquentMemberProfileRepository extends EloquentBaseRepository implements MemberProfileRepository
@@ -16,7 +17,6 @@ class EloquentMemberProfileRepository extends EloquentBaseRepository implements 
         'name' => 'customer.first_name',
         'email' => 'customer.email',
         'mobile' => 'customer.contact_number',
-        'city' => 'member_profile.city',
         'registered_at' => 'customer.created_at',
     ];
 
@@ -33,9 +33,9 @@ class EloquentMemberProfileRepository extends EloquentBaseRepository implements 
             ->select('member_profile.*');
 
         if ($name = $this->filterValue($request, 'name')) {
-            $query->whereRaw("CONCAT(customer.first_name, ' ', customer.last_name) like ?", [$this->like($name)]);
+            Customer::whereNameLike($query, $this->like($name), 'customer.');
         }
-        foreach (['email' => 'customer.email', 'mobile' => 'customer.contact_number', 'city' => 'member_profile.city'] as $field => $column) {
+        foreach (['email' => 'customer.email', 'mobile' => 'customer.contact_number'] as $field => $column) {
             if ($value = $this->filterValue($request, $field)) {
                 $query->where($column, 'like', $this->like($value));
             }
@@ -84,7 +84,6 @@ class EloquentMemberProfileRepository extends EloquentBaseRepository implements 
             $this->textFilter($request, 'name', $label('name')),
             $this->textFilter($request, 'email', $label('email')),
             $this->textFilter($request, 'mobile', $label('mobile')),
-            $this->textFilter($request, 'city', $label('city')),
             $this->selectFilter($request, 'approval_status', $label('approval_status'), trans('member::member.approval')),
             $this->selectFilter($request, 'account_status', $label('account_status'), trans('member::member.account')),
             $this->selectFilter($request, 'email_verified', $label('email_verified'), [

@@ -70,6 +70,8 @@ $user_id =  isset($getCustomerInfo->id) && !empty($getCustomerInfo->id) ? $getCu
                     </div>
                     <div class="input-row">
                         <div class="input-field lname">
+                            <label for="mname">{{ trans("customer::customer.labels.middle_name") }}</label>
+                            {!! normalText("middle_name", "customer::customer.labels.middle_name", $errors, $getCustomerInfo->middle_name ?? '', ["class" => "form-control", 'hide_label' => true]) !!}
                             <label for="lname">{{ trans("customer::customer.labels.last_name") }}</label>
                             {!! normalText("last_name", "customer::customer.labels.last_name", $errors, $last_name, ["class" => "form-control required", 'hide_label' => true]) !!}
                         </div>

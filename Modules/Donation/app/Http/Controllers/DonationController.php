@@ -165,11 +165,11 @@ class DonationController extends FrontendController
         }
 
         return [
-            'donor_name' => trim($member->first_name.' '.$member->last_name),
+            'donor_name' => $member->full_name,
             'donor_email' => (string) $member->email,
             'donor_phone' => (string) $member->contact_number,
-            'donor_city' => class_exists(MemberProfile::class)
-                ? (string) MemberProfile::where('customer_id', $member->id)->value('city')
+            'donor_address' => class_exists(MemberProfile::class)
+                ? (string) MemberProfile::where('customer_id', $member->id)->value('home_address')
                 : '',
         ];
     }

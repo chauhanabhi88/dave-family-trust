@@ -48,6 +48,7 @@ return [
         'status' => 'Status',
         'password' => 'Password',
         'cpassword' => 'Confirm Password',
+        'middle_name' => 'Middle Name',
         'last_name' => 'Last Name',
         'profile_image' => 'Profile Image',
         'remove_profile_picture' => 'Remove Profile Picture',
@@ -147,6 +148,7 @@ return [
     ],
     'auth' => [
         'login_title' => 'Member login',
+        'login_identifier' => 'Email or username',
         'register_title' => 'Become a member',
         'forgot_title' => 'Forgot password',
         'reset_title' => 'Choose a new password',
@@ -180,6 +182,7 @@ return [
         'rule_special' => 'A special character',
         'mobile' => 'Mobile number',
         'first_name' => 'First name',
+        'middle_name' => 'Middle name',
         'last_name' => 'Last name',
     ],
     'settings' => [

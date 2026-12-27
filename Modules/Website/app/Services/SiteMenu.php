@@ -55,7 +55,7 @@ class SiteMenu
     {
         return Cache::rememberForever(self::KEY_MAIN, function () {
             $management = [
-                ['label' => 'Past Chairmen', 'url' => $this->url('management.past_chairmen'), 'routes' => ['management.past_chairmen']],
+                // ['label' => 'Past Chairmen', 'url' => $this->url('management.past_chairmen'), 'routes' => ['management.past_chairmen']],
                 ['label' => 'Board of Trustees', 'url' => $this->url('management.trustees'), 'routes' => ['management.trustees']],
             ];
 

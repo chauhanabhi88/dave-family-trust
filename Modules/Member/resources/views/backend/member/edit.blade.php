@@ -8,7 +8,7 @@
 <div class="page-title-header row d-none d-sm-flex">
     <div class="page-header col-sm-12 d-flex pb-4 pt-2">
         <div class="col-sm-6">
-            <h4 class="page-title">{{ trans('member::member.titles.edit') }}: {{ $customer->first_name }} {{ $customer->last_name }}</h4>
+            <h4 class="page-title">{{ trans('member::member.titles.edit') }}: {{ $customer->full_name }}</h4>
         </div>
         <div class="col-sm-6 btn-right">
             <div class="float-right">

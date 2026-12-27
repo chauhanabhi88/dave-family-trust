@@ -23,7 +23,7 @@ class Donation extends Model
     protected $table = 'donation';
 
     protected $fillable = [
-        'uuid', 'reference', 'donor_name', 'donor_email', 'donor_phone', 'donor_city', 'customer_id',
+        'uuid', 'reference', 'donor_name', 'donor_email', 'donor_phone', 'donor_address', 'customer_id',
         'amount', 'amount_corrected_from', 'currency', 'payment_method', 'upi_reference', 'upi_reference_normalized',
         'payment_date', 'screenshot_path', 'screenshot_hash', 'donor_message', 'consent_show_name',
         'consent_show_amount', 'donor_photo_path', 'status', 'verified_at', 'verified_by', 'rejected_at',

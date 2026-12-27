@@ -8,7 +8,6 @@ use Modules\Website\Models\Advertisement;
 use Modules\Website\Models\Bulletin;
 use Modules\Website\Models\ImportantDate;
 use Modules\Website\Models\StudentAchievement;
-use Modules\Website\Models\TravelDistance;
 
 beforeEach(function () {
     $this->seed(WebsiteMenuSeeder::class);
@@ -19,11 +18,11 @@ beforeEach(function () {
 
 it('lists every entity grid', function (string $entity) {
     $this->get(route("admin.$entity.index"))->assertOk();
-})->with(['important_date', 'bulletin', 'travel_distance', 'advertisement', 'student_corner']);
+})->with(['important_date', 'bulletin', 'advertisement', 'student_corner']);
 
 it('renders the create form for every entity', function (string $entity) {
     $this->get(route("admin.$entity.create"))->assertOk();
-})->with(['important_date', 'bulletin', 'travel_distance', 'advertisement', 'student_corner']);
+})->with(['important_date', 'bulletin', 'advertisement', 'student_corner']);
 
 it('creates updates toggles and deletes an important date', function () {
     $this->post(route('admin.important_date.store'), ['important_date' => [
@@ -76,12 +75,6 @@ it('rejects a non-pdf bulletin file', function () {
         'file' => UploadedFile::fake()->image('a.jpg'),
     ]])->assertSessionHasErrors('bulletin.file');
     expect(Bulletin::count())->toBe(0);
-});
-
-it('creates a travel distance', function () {
-    $this->post(route('admin.travel_distance.store'), ['travel_distance' => ['city' => 'Surat', 'distance_km' => 270, 'status' => 1]])
-        ->assertRedirect();
-    expect(TravelDistance::firstOrFail()->city)->toBe('Surat');
 });
 
 it('requires both dates for an advertisement and refuses a javascript link', function () {
@@ -175,4 +168,4 @@ it('redirects the welcome shortcut to the block editor', function () {
 it('denies every backend route without its permission', function (string $entity) {
     actingAsAdmin(['admin.dashboard.index']);
     $this->get(route("admin.$entity.index"))->assertForbidden();
-})->with(['important_date', 'bulletin', 'travel_distance', 'advertisement', 'student_corner']);
+})->with(['important_date', 'bulletin', 'advertisement', 'student_corner']);

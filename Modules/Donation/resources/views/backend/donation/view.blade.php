@@ -76,7 +76,7 @@
                                 <tr><th>{{ $label('donor_name') }}</th><td>{{ $donation->donor_name }}</td></tr>
                                 <tr><th>{{ $label('donor_email') }}</th><td>{{ $donation->donor_email }}</td></tr>
                                 <tr><th>{{ $label('donor_phone') }}</th><td>{{ $donation->donor_phone }}</td></tr>
-                                <tr><th>{{ $label('donor_city') }}</th><td>{{ $donation->donor_city ?? '—' }}</td></tr>
+                                <tr><th>{{ $label('donor_address') }}</th><td>{{ $donation->donor_address ?? '—' }}</td></tr>
                                 <tr><th>{{ $label('message') }}</th><td style="white-space: pre-line">{{ $donation->donor_message ?? '—' }}</td></tr>
                                 <tr><th>{{ $label('consent') }}</th><td>{{ $yesNo($donation->consent_show_name) }}</td></tr>
                                 <tr><th>{{ $label('consent_amount') }}</th><td>{{ $yesNo($donation->consent_show_amount) }}</td></tr>

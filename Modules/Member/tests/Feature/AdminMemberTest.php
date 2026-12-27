@@ -20,13 +20,14 @@ require_once __DIR__.'/../MemberHelpers.php';
 beforeEach(fn () => memberTestSetup());
 
 /**
- * A pending city change from a listed member.
+ * A pending gotra change from a listed member.
  */
-function pendingCityChange(MemberProfile $profile): MemberChangeRequest
+function pendingGotraChange(MemberProfile $profile): MemberChangeRequest
 {
     return MemberChangeRequest::factory()->create([
         'member_profile_id' => $profile->id,
-        'payload' => ['profile' => ['city' => 'Surat']],
+        'payload' => ['profile' => ['gotra' => 'Surat']],
+        'changed_fields' => ['gotra'],
     ]);
 }
 
@@ -35,19 +36,19 @@ it('adds the sidebar links, columns and permissions, and can be run twice', func
     (new MemberDatabaseSeeder)->setContainer(app())->__invoke();
 
     expect(Menu::whereIn('link', ['admin.member.index', 'admin.member_change.index', 'admin.member.import'])->count())->toBe(3)
-        ->and(Column::where('menu_id', Menu::where('link', 'admin.member.index')->value('id'))->count())->toBe(11)
+        ->and(Column::where('menu_id', Menu::where('link', 'admin.member.index')->value('id'))->count())->toBe(10)
         ->and(DB::table('cron')->where('command', 'member:prune-pending-files')->count())->toBe(1)
         ->and(DB::table('cron')->where('command', 'like', 'queue:work%')->count())->toBe(1);
 });
 
 it('renders the member list, the queue and every member screen', function () {
     (new MemberDatabaseSeeder)->setContainer(app())->__invoke();
-    $profile = listedMember(['city' => 'Rajkot'], ['first_name' => 'Nita']);
+    $profile = listedMember(['gotra' => 'Rajkot'], ['first_name' => 'Nita']);
     MemberFamily::factory()->create(['member_profile_id' => $profile->id, 'name' => 'Ravi Patel']);
-    $change = pendingCityChange($profile);
+    $change = pendingGotraChange($profile);
     actingAsAdmin();
 
-    $this->get(route('admin.member.index'))->assertOk()->assertSee('Nita')->assertSee('Rajkot');
+    $this->get(route('admin.member.index'))->assertOk()->assertSee('Nita');
     $this->get(route('admin.member.view', $profile->id))->assertOk()->assertSee('Ravi Patel');
     $this->get(route('admin.member.create'))->assertOk()->assertSee('name="member[first_name]"', false);
     $this->get(route('admin.member.edit', $profile->id))->assertOk()->assertSee('Ravi Patel')->assertSee('name="supersede"', false);
@@ -58,11 +59,11 @@ it('renders the member list, the queue and every member screen', function () {
 
 it('filters the grid over AJAX', function () {
     (new MemberDatabaseSeeder)->setContainer(app())->__invoke();
-    listedMember(['city' => 'Rajkot'], ['first_name' => 'Nita']);
-    listedMember(['city' => 'Surat'], ['first_name' => 'Bhavesh']);
+    listedMember([], ['first_name' => 'Nita']);
+    listedMember([], ['first_name' => 'Bhavesh']);
     actingAsAdmin();
 
-    $html = $this->postJson(route('admin.member.filters'), ['city' => 'Surat'])->assertOk()->json('content.html');
+    $html = $this->postJson(route('admin.member.filters'), ['name' => 'Bhavesh'])->assertOk()->json('content.html');
 
     expect($html)->toContain('Bhavesh')->not->toContain('Nita');
 });
@@ -101,11 +102,11 @@ it('summarises each request in the queue and in the activity log', function () {
     $profile = listedMember();
     $change = MemberChangeRequest::factory()->create([
         'member_profile_id' => $profile->id,
-        'payload' => ['profile' => ['city' => 'Surat'], 'family' => [
+        'payload' => ['profile' => ['gotra' => 'Surat'], 'family' => [
             ['key' => 'na', 'id' => null, '_action' => 'create', 'name' => 'Meera', 'relationship' => 'daughter'],
             ['key' => 'nb', 'id' => null, '_action' => 'create', 'name' => 'Ravi', 'relationship' => 'son'],
         ]],
-        'changed_fields' => ['city', 'family'],
+        'changed_fields' => ['gotra', 'family'],
     ]);
     actingAsAdmin();
 
@@ -113,17 +114,17 @@ it('summarises each request in the queue and in the activity log', function () {
     $this->post(route('admin.member_change.approve', $change->id))->assertSessionHas('success');
 
     expect(DB::table('activity_log')->where('module', 'member')->value('message'))
-        ->toContain('update request #'.$change->id)->toContain('city, family');
+        ->toContain('update request #'.$change->id)->toContain('gotra, family');
 });
 
 it('publishes an admin edit at once and keeps or drops the pending request as asked', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
-    $change = pendingCityChange($profile);
+    $profile = listedMember(['gotra' => 'Rajkot']);
+    $change = pendingGotraChange($profile);
     actingAsAdmin();
-    $payload = adminMemberPayload(['city' => 'Junagadh']);
+    $payload = adminMemberPayload(['gotra' => 'Junagadh']);
 
     $this->put(route('admin.member.update', $profile->id), ['member' => $payload])->assertSessionHas('success');
-    expect($profile->fresh()->city)->toBe('Junagadh')
+    expect($profile->fresh()->gotra)->toBe('Junagadh')
         ->and($change->fresh()->isPending())->toBeTrue();
 
     $this->put(route('admin.member.update', $profile->id), ['member' => $payload, 'supersede' => 1]);
@@ -170,11 +171,11 @@ it('deletes several members at once', function () {
 
 it('exports the filtered members to Excel', function () {
     Excel::fake();
-    listedMember(['city' => 'Surat'], ['first_name' => 'Bhavesh']);
-    listedMember(['city' => 'Rajkot'], ['first_name' => 'Nita']);
+    listedMember([], ['first_name' => 'Bhavesh']);
+    listedMember([], ['first_name' => 'Nita']);
     actingAsAdmin();
 
-    $this->get(route('admin.member.export', ['city' => 'Surat']))->assertOk();
+    $this->get(route('admin.member.export', ['name' => 'Bhavesh']))->assertOk();
 
     Excel::assertDownloaded('members-'.now()->format('Y-m-d').'.xlsx', function (MembersExport $export) {
         [$members, $family] = $export->sheets();
@@ -186,7 +187,7 @@ it('exports the filtered members to Excel', function () {
 
 it('keeps each screen behind its own permission', function (string $method, string $route, bool $needsId) {
     $profile = listedMember();
-    $change = pendingCityChange($profile);
+    $change = pendingGotraChange($profile);
     actingAsAdmin(['admin.dashboard.index']);
     $id = str_contains($route, 'member_change') ? $change->id : $profile->id;
 
@@ -207,14 +208,14 @@ it('keeps each screen behind its own permission', function (string $method, stri
 ]);
 
 it('does not decide the same request twice', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
-    $change = pendingCityChange($profile);
+    $profile = listedMember(['gotra' => 'Rajkot']);
+    $change = pendingGotraChange($profile);
     actingAsAdmin();
 
     $this->post(route('admin.member_change.approve', $change->id))->assertSessionHas('success');
     $this->post(route('admin.member_change.reject', $change->id), ['note' => 'Too late'])
         ->assertSessionHas('error', trans('member::member_change.messages.not_pending'));
 
-    expect($profile->fresh()->city)->toBe('Surat')
+    expect($profile->fresh()->gotra)->toBe('Surat')
         ->and($change->fresh()->status)->toBe(config('member.change_request.status.approved'));
 });

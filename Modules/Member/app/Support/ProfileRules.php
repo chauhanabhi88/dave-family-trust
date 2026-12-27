@@ -21,11 +21,10 @@ class ProfileRules
      *
      * @return array<string, mixed>
      */
-    public static function registration(string $country): array
+    public static function registration(): array
     {
-        $rules = self::profile($country, 'Y-m-d');
+        $rules = self::profile('Y-m-d');
         $rules['gender'] = ['required', Rule::in(array_keys(config('member.genders')))];
-        $rules['city'] = ['required', 'string', 'max:100'];
         $rules['photo'] = self::photo();
 
         return $rules;
@@ -34,15 +33,16 @@ class ProfileRules
     /**
      * @return array<string, mixed>
      */
-    public static function member(string $country, string $dateFormat = 'Y-m-d'): array
+    public static function member(string $dateFormat = 'Y-m-d'): array
     {
         return [
             'first_name' => ['required', 'string', 'max:100'],
+            'middle_name' => ['nullable', 'string', 'max:100'],
             'last_name' => ['required', 'string', 'max:100'],
             'contact_number' => ['required', 'regex:'.self::PHONE],
             'photo' => self::photo(),
             'remove_photo' => ['nullable', 'boolean'],
-        ] + self::profile($country, $dateFormat);
+        ] + self::profile($dateFormat);
     }
 
     /**
@@ -53,6 +53,9 @@ class ProfileRules
         return [
             'name' => ['required', 'string', 'max:150'],
             'relationship' => ['required', Rule::in(config('member.relationships'))],
+            'marital_status' => ['nullable', Rule::in(array_keys(config('member.marital_statuses')))],
+            'education' => ['nullable', 'string', 'max:150'],
+            'occupation' => ['nullable', 'string', 'max:150'],
             'date_of_birth' => ['nullable', 'date_format:'.$dateFormat, 'before_or_equal:'.now()->format($dateFormat), 'after:'.self::earliest($dateFormat)],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('member.photo.max_kb')],
             'remove_photo' => ['nullable', 'boolean'],
@@ -91,7 +94,7 @@ class ProfileRules
      */
     public static function attributes(): array
     {
-        return collect(array_merge(ProfileSnapshot::CUSTOMER_FIELDS, ProfileSnapshot::PROFILE_FIELDS, ['photo', 'name', 'relationship']))
+        return collect(array_merge(ProfileSnapshot::CUSTOMER_FIELDS, ProfileSnapshot::PROFILE_FIELDS, ['photo', 'name', 'relationship', 'family_number']))
             ->mapWithKeys(fn (string $field) => [$field => mb_strtolower(trans('member::member.labels.'.$field))])
             ->all();
     }
@@ -99,15 +102,15 @@ class ProfileRules
     /**
      * @return array<string, mixed>
      */
-    private static function profile(string $country, string $dateFormat): array
+    private static function profile(string $dateFormat): array
     {
         return [
             'gender' => ['nullable', Rule::in(array_keys(config('member.genders')))],
             'date_of_birth' => ['nullable', 'date_format:'.$dateFormat, 'before:'.now()->format($dateFormat), 'after:'.self::earliest($dateFormat)],
-            'location' => ['nullable', 'string', 'max:150'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'country_code' => ['required', 'string', Rule::exists('directory_country', 'code')],
-            'state_code' => ['nullable', 'string', Rule::exists('directory_state', 'code')->where('country', $country)],
+            'marital_status' => ['nullable', Rule::in(array_keys(config('member.marital_statuses')))],
+            'gotra' => ['nullable', 'string', 'max:100'],
+            'home_address' => ['nullable', 'string', 'max:500'],
+            'alternate_mobile' => ['nullable', 'regex:'.self::PHONE],
             'education' => ['nullable', 'string', 'max:150'],
             'occupation' => ['nullable', 'string', 'max:150'],
             'designation' => ['nullable', 'string', 'max:150'],

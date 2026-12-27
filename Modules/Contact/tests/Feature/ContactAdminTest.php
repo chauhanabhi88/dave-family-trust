@@ -139,7 +139,7 @@ it('seeds the Contact menu group once and keeps the contact menu row id', functi
 it('keeps Contact Messages a clickable leaf when other rows were nested under it', function () {
     $messages = Menu::where('link', 'admin.contact.index')->first();
     $page = Menu::create(['label' => 'Contact Page', 'link' => null, 'parent_id' => $messages->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 9, 'status' => 1]);
-    $distance = Menu::create(['label' => 'Distance Table', 'link' => 'admin.travel_distance.index', 'parent_id' => $messages->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
+    $extra = Menu::create(['label' => 'Extra Row', 'link' => 'admin.settings.index', 'parent_id' => $messages->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
 
     $this->seed(ContactMenuSeeder::class);
 
@@ -147,19 +147,19 @@ it('keeps Contact Messages a clickable leaf when other rows were nested under it
 
     expect(Menu::where('parent_id', $messages->id)->count())->toBe(0)
         ->and(Menu::find($page->id))->toBeNull()
-        ->and($distance->fresh()->parent_id)->toBe($group->id);
+        ->and($extra->fresh()->parent_id)->toBe($group->id);
 
     $sidebar = app(MenuRepository::class)->getMenu();
 
     expect($sidebar)->toContain('href="'.route('admin.contact.index', updateUrlParams()).'"')
         ->and($sidebar)->toContain('href="'.route('admin.suggestion.index', updateUrlParams()).'"')
-        ->and($sidebar)->toContain('href="'.route('admin.travel_distance.index', updateUrlParams()).'"');
+        ->and($sidebar)->toContain('href="'.route('admin.settings.index', updateUrlParams()).'"');
 });
 
 it('folds the Enquiries group and the Website Contact Page group into one Contact menu', function () {
     Menu::where('label', 'Contact')->update(['label' => 'Enquiries']);
     $legacy = Menu::create(['label' => 'Contact Page', 'link' => null, 'parent_id' => 0, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 9, 'status' => 1]);
-    $distance = Menu::create(['label' => 'Distance Table', 'link' => 'admin.travel_distance.index', 'parent_id' => $legacy->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
+    $extra = Menu::create(['label' => 'Extra Row', 'link' => 'admin.settings.index', 'parent_id' => $legacy->id, 'link_target' => 2, 'is_system' => 2, 'sort_order' => 3, 'status' => 1]);
 
     $this->seed(ContactMenuSeeder::class);
     $this->seed(ContactMenuSeeder::class);
@@ -169,8 +169,8 @@ it('folds the Enquiries group and the Website Contact Page group into one Contac
     expect($groups)->toHaveCount(1)
         ->and($groups->first()->label)->toBe('Contact')
         ->and(Menu::where('parent_id', $groups->first()->id)->orderBy('sort_order')->pluck('link')->all())
-        ->toBe(['admin.contact.index', 'admin.suggestion.index', 'admin.travel_distance.index'])
-        ->and($distance->fresh()->parent_id)->toBe($groups->first()->id);
+        ->toBe(['admin.contact.index', 'admin.suggestion.index', 'admin.settings.index'])
+        ->and($extra->fresh()->parent_id)->toBe($groups->first()->id);
 });
 
 it('lets the Website seeder join the same Contact group whichever seeder runs first', function () {
@@ -182,7 +182,7 @@ it('lets the Website seeder join the same Contact group whichever seeder runs fi
 
     expect($group)->toHaveCount(1)
         ->and(Menu::where('label', 'Contact Page')->count())->toBe(0)
-        ->and(Menu::where('parent_id', $group->first()->id)->count())->toBe(3);
+        ->and(Menu::where('parent_id', $group->first()->id)->count())->toBe(2);
 });
 
 it('gives roles that could already read contact messages the matching suggestion permissions', function () {

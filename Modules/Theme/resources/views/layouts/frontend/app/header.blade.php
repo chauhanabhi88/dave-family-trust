@@ -1,6 +1,7 @@
 @php
     use Modules\Theme\Support\SiteLayoutData;
     $initials = collect(preg_split('/\s+/', trim($site['name'])))->filter()->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
+    $wideLogo = $site['logo'] && SiteLayoutData::logoIsWide();
 @endphp
 <header class="relative z-50 w-full" x-data="mobileNav" @keydown.escape.window="open && close()">
     {{-- Top bar --}}
@@ -41,18 +42,22 @@
     {{-- Brand row and menu --}}
     <div class="border-b border-border bg-surface">
         <div class="container-site flex items-center justify-between gap-6 py-3.5">
-            <a href="{{ SiteLayoutData::route('homepage', url('/')) }}" class="flex items-center gap-3 rounded-lg">
-                @if ($site['logo'])
-                    <img src="{{ $site['logo'] }}" alt="" width="52" height="52" class="size-[52px] rounded-lg object-contain">
+            <a href="{{ SiteLayoutData::route('homepage', url('/')) }}" class="flex min-w-0 items-center gap-3 rounded-lg">
+                @if ($wideLogo)
+                    <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" data-logo="wide" class="h-12 w-auto max-w-full object-contain object-left sm:h-14 lg:h-12 xl:h-16">
                 @else
-                    <span aria-hidden="true" class="flex size-[52px] items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">{{ $initials }}</span>
-                @endif
-                <span class="flex flex-col">
-                    <span class="text-[22px] font-extrabold leading-[1.1] tracking-tight text-primary">{{ $site['name'] }}</span>
-                    @if ($site['tagline'])
-                        <span class="text-[13px] text-text-muted">{{ $site['tagline'] }}</span>
+                    @if ($site['logo'])
+                        <img src="{{ $site['logo'] }}" alt="" width="56" height="56" class="size-12 shrink-0 object-contain sm:size-14">
+                    @else
+                        <span aria-hidden="true" class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white sm:size-14">{{ $initials }}</span>
                     @endif
-                </span>
+                    <span class="flex min-w-0 flex-col">
+                        <span class="text-lg font-extrabold leading-tight tracking-tight text-primary sm:text-[22px]">{{ $site['name'] }}</span>
+                        @if ($site['tagline'])
+                            <span class="text-sm font-bold leading-tight text-accent-ink sm:text-base">{{ $site['tagline'] }}</span>
+                        @endif
+                    </span>
+                @endif
             </a>
 
             @include('theme::layouts.frontend.app.nav-desktop', ['site' => $site])

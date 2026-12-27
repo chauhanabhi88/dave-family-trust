@@ -23,7 +23,7 @@ class CustomerEmailVerifyMail extends Mailable
 
         return TemplatedMail::apply($this, 'customer-register-verify-email', (string) $customer->email, [
             'link' => route('customer.email.verification', updateUrlParams([strtr(encrypt_It($customer->id), '+/=', '-_~')])),
-            'customer_name' => trim($customer->first_name.' '.$customer->last_name),
+            'customer_name' => $customer->full_name,
         ]);
     }
 }
