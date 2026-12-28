@@ -21,13 +21,13 @@ function managementLinks(): array
 }
 
 it('lists committees under Management and follows changes on the next request', function () {
-    expect(managementLinks())->toBe(['Past Chairmen', 'Board of Trustees']);
+    expect(managementLinks())->toBe(['Board of Trustees']);
 
     $second = Committee::factory()->create(['name' => 'Second', 'slug' => 'second', 'sort_order' => 2]);
     Committee::factory()->create(['name' => 'First', 'slug' => 'first', 'sort_order' => 1]);
     Committee::factory()->disabled()->create(['name' => 'Off']);
 
-    expect(managementLinks())->toBe(['Past Chairmen', 'Board of Trustees', '[Committee]', 'First', 'Second']);
+    expect(managementLinks())->toBe(['Board of Trustees', '[Committee]', 'First', 'Second']);
 
     $second->update(['name' => 'Renamed']);
     expect(managementLinks())->toContain('Renamed')->not->toContain('Second');

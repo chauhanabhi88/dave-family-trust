@@ -25,7 +25,7 @@ jobs:
           extensions: bcmath, exif, fileinfo, gd, intl, mbstring, pdo_mysql, sodium, zip
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: npm
@@ -51,7 +51,7 @@ jobs:
           git rev-parse HEAD > ../release/VERSION
           mv ../release release
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: trust-release-${{ github.sha }}
           path: release

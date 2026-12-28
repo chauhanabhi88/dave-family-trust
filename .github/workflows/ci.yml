@@ -46,12 +46,12 @@ jobs:
           extensions: bcmath, exif, fileinfo, gd, intl, mbstring, pdo_mysql, sodium, zip
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '20'
           cache: npm
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v5
         with:
           path: ~/.composer/cache
           key: composer-${{ hashFiles('composer.lock') }}
