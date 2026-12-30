@@ -39,5 +39,12 @@ return [
             'storage' => 'db',
             'comment' => 'member::settings.notify_admin_email.comment',
         ],
+        'force_password_change' => [
+            'label' => 'member::settings.force_password_change.label',
+            'type' => 'select',
+            'options' => getStatusOption(),
+            'storage' => 'db',
+            'comment' => 'member::settings.force_password_change.comment',
+        ],
     ],
 ];

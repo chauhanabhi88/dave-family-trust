@@ -40,7 +40,12 @@ class SetDefaultPassword extends Command
         }
 
         // One hash serves everyone; "remember me" cookies made with the old password stop working.
-        $changed = $members->update(['password' => Hash::make($password), 'remember_token' => null]);
+        // The password is shared and known, so require each member to set their own at next login.
+        $changed = $members->update([
+            'password' => Hash::make($password),
+            'remember_token' => null,
+            'must_change_password' => (int) config('core.yes'),
+        ]);
         $this->info("Password set for {$changed} members.");
 
         return self::SUCCESS;

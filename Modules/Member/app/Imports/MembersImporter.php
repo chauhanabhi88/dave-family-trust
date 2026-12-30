@@ -103,8 +103,11 @@ class MembersImporter
         $rows = $this->analyse($path, $updateExisting);
         $summary = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0, 'failed' => 0];
         $emails = [];
-        // Every new member gets the same password, so one hash serves the whole file.
-        $password = Hash::make((string) config('member.default_password') ?: Str::random(40));
+        // A configured default is hashed once for the whole file; without one, each member
+        // gets a unique random password below, so no two share a hash and no known password
+        // is stored. Imported members reach their account through a set-password link.
+        $configuredDefault = (string) config('member.default_password');
+        $sharedPasswordHash = $configuredDefault !== '' ? Hash::make($configuredDefault) : null;
         $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'trust';
 
         foreach ($rows as $row) {
@@ -126,8 +129,8 @@ class MembersImporter
             }
 
             try {
-                DB::transaction(function () use ($row, $password, $host) {
-                    $this->create($row['data'], $row['family'], $password, $host);
+                DB::transaction(function () use ($row, $sharedPasswordHash, $host) {
+                    $this->create($row['data'], $row['family'], $sharedPasswordHash ?? Hash::make(Str::random(40)), $host);
                 });
                 $summary['created']++;
                 if ($row['email'] !== '') {
@@ -173,7 +176,8 @@ class MembersImporter
             'status' => config('core.enabled'),
             'is_new' => config('customer.is_new.no'),
         ]);
-        $customer->forceFill(['email_verified_at' => now()])->save();
+        // Imported members were given a password they did not choose, so make them set their own.
+        $customer->forceFill(['email_verified_at' => now(), 'must_change_password' => config('core.yes')])->save();
 
         $values = ProfileRules::values($data);
         unset($values['first_name'], $values['middle_name'], $values['last_name'], $values['contact_number']);

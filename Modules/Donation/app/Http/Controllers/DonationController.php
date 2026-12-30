@@ -71,14 +71,16 @@ class DonationController extends FrontendController
                 ->with('error', trans('donation::frontend.messages.submit_failed'));
         }
 
-        return redirect()->to(URL::temporarySignedRoute('donation.thanks', now()->addDays(30), $donation));
+        return redirect()->to(URL::temporarySignedRoute('donation.thanks', now()->addDays((int) config('donation.signed_url_days')), $donation));
     }
 
     public function thanks(Donation $donation): Response
     {
         return response()
             ->view('donation::frontend.thanks', ['donation' => $donation])
-            ->header('Cache-Control', 'no-store, private');
+            ->header('Cache-Control', 'no-store, private')
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Referrer-Policy', 'no-referrer');
     }
 
     /**
@@ -91,7 +93,7 @@ class DonationController extends FrontendController
         return Storage::disk('local')->download(
             $pdf->ensure($donation),
             str_replace('/', '-', (string) $donation->receipt_no).'.pdf',
-            ['Cache-Control' => 'no-store, private'],
+            ['Cache-Control' => 'no-store, private', 'X-Robots-Tag' => 'noindex, nofollow', 'Referrer-Policy' => 'no-referrer'],
         );
     }
 

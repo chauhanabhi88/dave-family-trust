@@ -48,7 +48,7 @@ class DonationNotifier
                 'receipt_no' => (string) $donation->receipt_no,
                 'date' => $donation->verified_at->timezone(config('donation.timezone'))->format('d M Y'),
                 'amount_words' => amount_in_words_inr((float) $donation->amount),
-                'receipt_url' => URL::temporarySignedRoute('donation.receipt', now()->addDays(30), $donation),
+                'receipt_url' => URL::temporarySignedRoute('donation.receipt', now()->addDays((int) config('donation.signed_url_days')), $donation),
             ],
             $donation->receipt_file,
             str_replace('/', '-', (string) $donation->receipt_no).'.pdf',

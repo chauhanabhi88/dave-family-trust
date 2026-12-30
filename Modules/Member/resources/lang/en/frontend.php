@@ -69,5 +69,6 @@ return [
         'verification_resent' => 'If that address is waiting for verification, we have sent the link again.',
         'directory_login' => 'Please log in to see the member directory.',
         'registration_rejected' => 'Your registration was not approved: :reason. Please contact the Trust.',
+        'must_change_password' => 'For your security, please set a new password before continuing.',
     ],
 ];

@@ -54,7 +54,25 @@ class Customer extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'must_change_password' => 'integer',
     ];
+
+    /** Whether the member must set a new password before using their account. */
+    public function mustChangePassword(): bool
+    {
+        return (int) $this->must_change_password === (int) config('core.yes');
+    }
+
+    /**
+     * Flag or clear the "set a new password at next login" requirement. Kept off $fillable so it
+     * can never be set from request input; written here only.
+     */
+    public function setMustChangePassword(bool $required): void
+    {
+        $this->forceFill([
+            'must_change_password' => $required ? (int) config('core.yes') : (int) config('core.no'),
+        ])->save();
+    }
 
     /** Every new account gets a username, however it was created. */
     protected static function booted(): void

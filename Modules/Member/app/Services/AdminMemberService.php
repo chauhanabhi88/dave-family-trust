@@ -40,7 +40,9 @@ class AdminMemberService
                 'status' => (int) ($member['status'] ?? config('core.enabled')),
                 'is_new' => config('customer.is_new.no'),
             ]);
-            $customer->forceFill(['email_verified_at' => now()])->save();
+            // The member did not choose this password (admin typed it or a set-password link is
+            // sent), so require a change at next login.
+            $customer->forceFill(['email_verified_at' => now(), 'must_change_password' => config('core.yes')])->save();
 
             $profile = $this->registrar->approved($customer, [], $adminId);
             $this->saveProfile($profile, $member, $photo);

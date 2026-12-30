@@ -63,6 +63,8 @@ it('counts failed tries per account, however it is typed', function () {
 });
 
 it('sets the default password only when told to commit', function () {
+    // The command now refuses to run unless an operator explicitly configures a bootstrap password.
+    config(['member.default_password' => 'abcd@123']);
     $member = listedMember();
     $outsider = Customer::factory()->create();
 
@@ -74,13 +76,16 @@ it('sets the default password only when told to commit', function () {
         ->and(Hash::check('password', $outsider->fresh()->password))->toBeTrue();
 });
 
-it('lets an imported member log in with the mobile number and default password', function () {
+it('lets an imported member log in with the mobile number and the configured password', function () {
+    // With a bootstrap password configured, the whole file shares it (random otherwise).
+    config(['member.default_password' => 'Shared@Pass1']);
     actingAsAdmin();
     $file = UploadedFile::fake()->createWithContent('m.csv', "first_name,last_name,mobile\nRamesh,Patel,9876543210");
     $token = $this->post(route('admin.member.import.preview'), ['file' => $file])->viewData('token');
     $this->post(route('admin.member.import.run'), ['token' => $token]);
 
-    logIn('9876543210', 'abcd@123')->assertSessionHasNoErrors();
+    // force_password_change setting is off by default, so login is not interrupted.
+    logIn('9876543210', 'Shared@Pass1')->assertSessionHasNoErrors();
 
     expect(Auth::guard('customer')->check())->toBeTrue();
 });

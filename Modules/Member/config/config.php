@@ -40,6 +40,8 @@ return [
         'directory_requires_login' => 2,
         'directory_per_page' => 12,
         'max_family_members' => 20,
+        // 1 = members flagged "must change password" are forced to set a new one at next login.
+        'force_password_change' => 2,
     ],
 
     /* Domain of the placeholder address given to imported members who have none. */
@@ -48,8 +50,10 @@ return [
     'import_max_errors' => 500,
 
     /*
-     * Password given to imported members and to members an admin adds without one. Everyone
-     * knows it, so set MEMBER_DEFAULT_PASSWORD to an empty value to use random ones instead.
+     * Optional shared password for imported members and admin-added members without one.
+     * Leave MEMBER_DEFAULT_PASSWORD unset (the default): every such member then gets a unique
+     * random password and reaches their account through a set-password link or "forgot password".
+     * Never commit a value here — a shared, known password means one leak unlocks every account.
      */
-    'default_password' => env('MEMBER_DEFAULT_PASSWORD', 'abcd@123'),
+    'default_password' => env('MEMBER_DEFAULT_PASSWORD'),
 ];
