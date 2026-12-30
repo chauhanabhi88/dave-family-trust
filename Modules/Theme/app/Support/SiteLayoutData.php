@@ -100,6 +100,55 @@ class SiteLayoutData
     }
 
     /**
+     * True when the uploaded logo is a wide lockup: the name is drawn inside it, so it is shown
+     * at its own shape with no text beside it. A square mark, or a file that cannot be
+     * measured, keeps the text.
+     */
+    public static function logoIsWide(): bool
+    {
+        $logo = self::setting('logo');
+        if ($logo === '') {
+            return false;
+        }
+
+        try {
+            $disk = Storage::disk('public');
+            $file = $disk->exists($logo) ? $disk->path($logo) : public_path('storage/website/'.$logo);
+            if (! is_file($file)) {
+                return false;
+            }
+
+            [$width, $height] = str_ends_with(strtolower($file), '.svg')
+                ? self::svgSize((string) file_get_contents($file))
+                : (getimagesize($file) ?: [0, 0]);
+        } catch (Throwable) {
+            return false;
+        }
+
+        return $height > 0 && $width / $height >= 2;
+    }
+
+    /**
+     * Width and height of an SVG from its root tag: the viewBox, else the two attributes.
+     *
+     * @return array{0: float, 1: float}
+     */
+    private static function svgSize(string $svg): array
+    {
+        if (! preg_match('/<svg\b[^>]*>/i', $svg, $tag)) {
+            return [0.0, 0.0];
+        }
+
+        if (preg_match('/\sviewBox\s*=\s*["\']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i', $tag[0], $box)) {
+            return [(float) $box[1], (float) $box[2]];
+        }
+
+        $size = fn (string $name): float => preg_match('/\s'.$name.'\s*=\s*["\']\s*([\d.]+)(px)?\s*["\']/i', $tag[0], $found) ? (float) $found[1] : 0.0;
+
+        return [$size('width'), $size('height')];
+    }
+
+    /**
      * URL of an image uploaded through Settings (a path on the public disk), or null.
      */
     public static function uploadedImageUrl(string $key): ?string
@@ -159,7 +208,7 @@ class SiteLayoutData
     public static function defaultMenu(): array
     {
         $management = [
-            ['label' => 'Past Chairmen', 'url' => self::route('management.past_chairmen'), 'routes' => ['management.past_chairmen']],
+            // ['label' => 'Past Chairmen', 'url' => self::route('management.past_chairmen'), 'routes' => ['management.past_chairmen']],
             ['label' => 'Board of Trustees', 'url' => self::route('management.trustees'), 'routes' => ['management.trustees']],
         ];
 

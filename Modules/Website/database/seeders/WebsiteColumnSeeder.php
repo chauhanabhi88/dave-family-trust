@@ -26,9 +26,6 @@ class WebsiteColumnSeeder extends Seeder
             'id' => [true, true], 'title' => [true, true], 'type' => [true, true], 'publish_date' => [true, true], 'file' => [true, false],
             'show_on_home' => [true, true], 'sort_order' => [false, true], 'status' => [true, true],
         ],
-        'admin.travel_distance.index' => [
-            'id' => [true, true], 'city' => [true, true], 'distance_km' => [true, true], 'sort_order' => [true, true], 'status' => [true, true],
-        ],
         'admin.advertisement.index' => [
             'id' => [true, true], 'image' => [true, false], 'title' => [true, true], 'link_url' => [true, true], 'start_date' => [true, true],
             'end_date' => [true, true], 'live_state' => [true, false], 'sort_order' => [false, true], 'status' => [true, true],

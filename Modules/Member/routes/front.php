@@ -17,7 +17,7 @@ Route::post('/member/verification/resend', [
     'middleware' => 'throttle:3,10',
 ]);
 
-Route::prefix('my-account')->middleware(['auth:customer', 'member.approved'])->group(function () {
+Route::prefix('my-account')->middleware(['auth:customer', 'member.approved', 'member.password_changed'])->group(function () {
     Route::get('/', ['as' => 'member.account.index', 'uses' => 'AccountController@index']);
     Route::get('/profile', ['as' => 'member.account.profile', 'uses' => 'AccountController@editProfile']);
     Route::put('/profile', ['as' => 'member.account.profile.update', 'uses' => 'AccountController@updateProfile']);

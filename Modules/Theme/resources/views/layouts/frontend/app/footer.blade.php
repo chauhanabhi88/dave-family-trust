@@ -1,18 +1,26 @@
 @php
     $initials = collect(preg_split('/\s+/', trim($site['name'])))->filter()->take(2)->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))->implode('');
+    $wideLogo = $site['logo'] && \Modules\Theme\Support\SiteLayoutData::logoIsWide();
     $hasGujarati = fn (string $text) => preg_match('/\p{Gujarati}/u', $text) === 1;
 @endphp
 <footer class="w-full bg-primary-ink text-on-dark-muted">
     <div class="container-site flex flex-wrap gap-x-14 gap-y-10 pb-12 pt-16">
         <div class="flex min-w-[260px] flex-[2_1_300px] flex-col gap-4">
-            <div class="flex items-center gap-3">
-                @if ($site['logo'])
-                    <img src="{{ $site['logo'] }}" alt="" width="48" height="48" class="size-12 rounded-lg bg-white object-contain p-1">
-                @else
-                    <span aria-hidden="true" class="flex size-12 items-center justify-center rounded-lg bg-white text-sm font-bold text-primary">{{ $initials }}</span>
-                @endif
-                <span class="text-[22px] font-extrabold tracking-tight text-white">{{ $site['name'] }}</span>
-            </div>
+            @if ($wideLogo)
+                {{-- The lockup is drawn for a light background. --}}
+                <span class="self-start rounded-lg bg-white p-3">
+                    <img src="{{ $site['logo'] }}" alt="{{ $site['name'] }}" data-logo="wide" class="h-14 w-auto max-w-full object-contain">
+                </span>
+            @else
+                <div class="flex items-center gap-3">
+                    @if ($site['logo'])
+                        <img src="{{ $site['logo'] }}" alt="" width="48" height="48" class="size-12 rounded-lg bg-white object-contain p-1">
+                    @else
+                        <span aria-hidden="true" class="flex size-12 items-center justify-center rounded-lg bg-white text-sm font-bold text-primary">{{ $initials }}</span>
+                    @endif
+                    <span class="text-[22px] font-extrabold tracking-tight text-white">{{ $site['name'] }}</span>
+                </div>
+            @endif
             @if ($site['follow_text'])
                 <p class="max-w-xs text-[15px] leading-relaxed">{{ $site['follow_text'] }}</p>
             @endif

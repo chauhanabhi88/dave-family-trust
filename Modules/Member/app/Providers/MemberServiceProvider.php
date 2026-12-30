@@ -8,9 +8,13 @@ use Modules\Customer\Contracts\LoginGate;
 use Modules\Customer\Contracts\RegistrationExtension;
 use Modules\Customer\Contracts\StatusChangeGuard;
 use Modules\Customer\Models\Customer;
+use Modules\Member\Console\ForcePasswordChange;
+use Modules\Member\Console\ImportFamilyBook;
 use Modules\Member\Console\PrunePendingFiles;
+use Modules\Member\Console\SetDefaultPassword;
 use Modules\Member\Http\Middleware\DirectoryAccess;
 use Modules\Member\Http\Middleware\EnsureApprovedMember;
+use Modules\Member\Http\Middleware\EnsurePasswordChanged;
 use Modules\Member\Models\MemberChangeRequest;
 use Modules\Member\Models\MemberProfile;
 use Modules\Member\Observers\CustomerObserver;
@@ -32,10 +36,11 @@ class MemberServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(__DIR__.'/../../database/migrations');
-        $this->commands([PrunePendingFiles::class]);
+        $this->commands([PrunePendingFiles::class, ImportFamilyBook::class, SetDefaultPassword::class, ForcePasswordChange::class]);
 
         $router->aliasMiddleware('member.directory_access', DirectoryAccess::class);
         $router->aliasMiddleware('member.approved', EnsureApprovedMember::class);
+        $router->aliasMiddleware('member.password_changed', EnsurePasswordChanged::class);
 
         Customer::resolveRelationUsing('memberProfile', fn (Customer $customer) => $customer->hasOne(MemberProfile::class, 'customer_id'));
         Customer::observe(CustomerObserver::class);

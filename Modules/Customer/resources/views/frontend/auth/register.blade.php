@@ -13,6 +13,7 @@
                 <fieldset class="grid gap-5 sm:grid-cols-2">
                     <legend class="mb-4 text-lg font-extrabold text-primary">{{ trans('customer::customer.auth.account') }}</legend>
                     <x-theme::frontend.form.input name="first_name" :label="trans('customer::customer.auth.first_name')" autocomplete="given-name" maxlength="100" required />
+                    <x-theme::frontend.form.input name="middle_name" :label="trans('customer::customer.auth.middle_name')" autocomplete="additional-name" maxlength="100" />
                     <x-theme::frontend.form.input name="last_name" :label="trans('customer::customer.auth.last_name')" autocomplete="family-name" maxlength="100" required />
                     <x-theme::frontend.form.input name="email" type="email" :label="trans('customer::customer.auth.email')" autocomplete="email" required />
                     <x-theme::frontend.form.input name="contact_number" type="tel" :label="trans('customer::customer.auth.mobile')" autocomplete="tel" maxlength="15" required />

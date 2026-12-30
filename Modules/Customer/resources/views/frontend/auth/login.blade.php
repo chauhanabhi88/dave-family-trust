@@ -10,7 +10,7 @@
         <x-theme::frontend.card class="mx-auto max-w-md">
             <form method="POST" action="{{ route('customer.loginpost', updateUrlParams(['type' => config('core.route_type')])) }}" class="flex flex-col gap-5">
                 @csrf
-                <x-theme::frontend.form.input name="email" type="email" :label="trans('customer::customer.auth.email')" autocomplete="email" required />
+                <x-theme::frontend.form.input name="email" type="text" :label="trans('customer::customer.auth.login_identifier')" autocomplete="username" required />
                 @include('customer::frontend.partials.password-field', ['name' => 'password', 'label' => trans('customer::customer.auth.password'), 'autocomplete' => 'current-password'])
                 <label class="flex items-center gap-2 text-sm font-medium text-text-muted">
                     <input type="checkbox" name="remember" value="1" class="size-4" @checked(old('remember'))>
@@ -19,7 +19,7 @@
                 <x-theme::frontend.button type="submit" size="lg">{{ trans('customer::customer.auth.login') }}</x-theme::frontend.button>
             </form>
 
-            @if (session('login_reason') === 'not_verified' && Route::has('member.verification.resend'))
+            @if (session('login_reason') === 'not_verified' && str_contains((string) old('email'), '@') && Route::has('member.verification.resend'))
                 <form method="POST" action="{{ route('member.verification.resend', updateUrlParams()) }}" class="mt-4">
                     @csrf
                     <input type="hidden" name="email" value="{{ old('email') }}">

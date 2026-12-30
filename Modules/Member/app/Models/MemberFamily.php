@@ -17,11 +17,12 @@ class MemberFamily extends Model
 
     protected $fillable = [
         'member_profile_id', 'name', 'relationship', 'date_of_birth', 'photo', 'photo_thumb', 'sort_order',
+        'marital_status', 'education', 'occupation',
     ];
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date', 'sort_order' => 'integer'];
+        return ['date_of_birth' => 'date', 'sort_order' => 'integer', 'marital_status' => 'integer'];
     }
 
     public function profile(): BelongsTo
@@ -41,6 +42,21 @@ class MemberFamily extends Model
     {
         return collect(config('member.relationships'))
             ->mapWithKeys(fn (string $code) => [$code => self::relationshipLabelFor($code)])
+            ->all();
+    }
+
+    public static function maritalStatusLabelFor(int|string|null $key): string
+    {
+        return $key ? trans('member::member.marital_statuses.'.config('member.marital_statuses.'.$key)) : '';
+    }
+
+    /**
+     * @return array<int, string> key => label
+     */
+    public static function maritalStatusOptions(): array
+    {
+        return collect(config('member.marital_statuses'))
+            ->map(fn (string $code) => trans('member::member.marital_statuses.'.$code))
             ->all();
     }
 

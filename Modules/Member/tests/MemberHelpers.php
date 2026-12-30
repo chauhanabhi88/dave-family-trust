@@ -4,19 +4,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\Customer\Models\Customer;
-use Modules\Directory\Database\Seeders\IndiaDirectorySeeder;
 use Modules\Member\Emails\MemberMail;
 use Modules\Member\Models\MemberProfile;
 
 /**
- * Countries and states, faked mail and disks, and email verification on.
+ * Faked mail and disks, and email verification on.
  */
 function memberTestSetup(): void
 {
     Mail::fake();
     Storage::fake('public');
     Storage::fake('local');
-    (new IndiaDirectorySeeder)->run();
     setModuleSettings('customer', ['email_verification' => 1, 'min_password_length' => 8, 'max_password_length' => 64]);
     setModuleSettings('member', ['notify_admin_email' => 'office@example.org']);
 }
@@ -36,9 +34,7 @@ function signupPayload(array $overrides = []): array
         'password_confirmation' => 'Str0ng!Passw0rd',
         'gender' => 2,
         'date_of_birth' => '1990-04-15',
-        'city' => 'Rajkot',
-        'country_code' => 'IN',
-        'state_code' => 'GJ',
+        'gotra' => 'Rajkot',
         'website_url' => '',
         'form_ts' => encrypt(now()->subSeconds(10)->getTimestamp()),
     ], $overrides);
@@ -58,8 +54,7 @@ function accountPayload(MemberProfile $profile, array $overrides = []): array
         'contact_number' => $profile->customer->contact_number,
         'gender' => $profile->gender,
         'date_of_birth' => $profile->date_of_birth?->format('Y-m-d'),
-        'city' => $profile->city,
-        'country_code' => $profile->country_code,
+        'gotra' => $profile->gotra,
     ], $overrides);
 }
 
@@ -78,9 +73,7 @@ function adminMemberPayload(array $overrides = []): array
         'contact_number' => '9876500000',
         'gender' => 1,
         'date_of_birth' => '20-01-1980',
-        'city' => 'Surat',
-        'country_code' => 'IN',
-        'state_code' => 'GJ',
+        'gotra' => 'Surat',
     ], $overrides);
 }
 

@@ -15,6 +15,8 @@ return [
 
     'genders' => [1 => 'male', 2 => 'female', 3 => 'other'],
 
+    'marital_statuses' => [1 => 'unmarried', 2 => 'married', 3 => 'widowed', 4 => 'divorced'],
+
     'relationships' => [
         'father', 'mother', 'wife', 'husband', 'son', 'daughter', 'brother', 'sister', 'grandfather',
         'grandmother', 'grandson', 'granddaughter', 'daughter_in_law', 'son_in_law', 'other',
@@ -38,10 +40,20 @@ return [
         'directory_requires_login' => 2,
         'directory_per_page' => 12,
         'max_family_members' => 20,
+        // 1 = members flagged "must change password" are forced to set a new one at next login.
+        'force_password_change' => 2,
     ],
 
     /* Domain of the placeholder address given to imported members who have none. */
     'placeholder_email_suffix' => '.invalid',
 
     'import_max_errors' => 500,
+
+    /*
+     * Optional shared password for imported members and admin-added members without one.
+     * Leave MEMBER_DEFAULT_PASSWORD unset (the default): every such member then gets a unique
+     * random password and reaches their account through a set-password link or "forgot password".
+     * Never commit a value here — a shared, known password means one leak unlocks every account.
+     */
+    'default_password' => env('MEMBER_DEFAULT_PASSWORD'),
 ];

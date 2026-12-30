@@ -17,7 +17,9 @@ it('thanks the donor with the reference and a masked email', function () {
         ->assertSee('ra****@example.com')
         ->assertDontSee('ramesh@example.com');
 
-    expect($response->headers->get('Cache-Control'))->toContain('no-store');
+    expect($response->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($response->headers->get('X-Robots-Tag'))->toContain('noindex')
+        ->and($response->headers->get('Referrer-Policy'))->toBe('no-referrer');
 });
 
 it('needs the signed link for the thank-you page and the receipt', function () {
@@ -31,7 +33,9 @@ it('hands out the receipt of a verified donation only', function () {
     $verified = storedDonation(state: 'verified');
 
     $response = $this->get(URL::signedRoute('donation.receipt', $verified))->assertOk();
-    expect($response->headers->get('content-disposition'))->toContain('attachment');
+    expect($response->headers->get('content-disposition'))->toContain('attachment')
+        ->and($response->headers->get('X-Robots-Tag'))->toContain('noindex')
+        ->and($response->headers->get('Referrer-Policy'))->toBe('no-referrer');
     Storage::disk('local')->assertExists($verified->fresh()->receipt_file);
 
     $pending = storedDonation();

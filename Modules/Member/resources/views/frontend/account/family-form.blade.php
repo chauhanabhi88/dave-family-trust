@@ -42,6 +42,23 @@
         <input type="date" name="date_of_birth" id="dob-{{ $key }}" value="{{ $value('date_of_birth') }}" min="1900-01-02" max="{{ now()->toDateString() }}" class="{{ $input }}">
     </div>
     <div>
+        <label for="marital-{{ $key }}" class="{{ $labelClass }}">{{ trans('member::member.labels.marital_status') }}</label>
+        <select name="marital_status" id="marital-{{ $key }}" class="{{ $input }}">
+            <option value="">{{ trans('member::frontend.account.select') }}</option>
+            @foreach (MemberFamily::maritalStatusOptions() as $code => $text)
+                <option value="{{ $code }}" @selected((string) $value('marital_status') === (string) $code)>{{ $text }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div>
+        <label for="education-{{ $key }}" class="{{ $labelClass }}">{{ trans('member::member.labels.education') }}</label>
+        <input type="text" name="education" id="education-{{ $key }}" value="{{ $value('education') }}" maxlength="150" class="{{ $input }}">
+    </div>
+    <div>
+        <label for="occupation-{{ $key }}" class="{{ $labelClass }}">{{ trans('member::member.labels.occupation') }}</label>
+        <input type="text" name="occupation" id="occupation-{{ $key }}" value="{{ $value('occupation') }}" maxlength="150" class="{{ $input }}">
+    </div>
+    <div>
         <label for="photo-{{ $key }}" class="{{ $labelClass }}">{{ trans('member::member.labels.photo') }}</label>
         <input type="file" name="photo" id="photo-{{ $key }}" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-md border border-dashed border-border-strong bg-surface-subtle p-2.5 text-sm">
         @if ($member && $member['photo_url'])

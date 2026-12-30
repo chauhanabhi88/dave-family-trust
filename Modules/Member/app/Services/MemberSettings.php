@@ -22,6 +22,11 @@ class MemberSettings
         return max(1, (int) $this->value('max_family_members'));
     }
 
+    public function forcePasswordChange(): bool
+    {
+        return (int) $this->value('force_password_change') === (int) config('core.yes');
+    }
+
     public function adminEmail(): string
     {
         return (string) (settings('member', 'notify_admin_email') ?: settings('mail', 'recipient_admin_email'));

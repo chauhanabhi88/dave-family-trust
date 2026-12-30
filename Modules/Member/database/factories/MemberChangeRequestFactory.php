@@ -23,8 +23,8 @@ class MemberChangeRequestFactory extends Factory
         return [
             'member_profile_id' => MemberProfile::factory(),
             'type' => config('member.change_request.type.update'),
-            'payload' => ['profile' => ['city' => 'Rajkot']],
-            'changed_fields' => ['city'],
+            'payload' => ['profile' => ['occupation' => 'Teacher']],
+            'changed_fields' => ['occupation'],
             'status' => config('member.change_request.status.pending'),
             'submitted_at' => now(),
         ];

@@ -9,39 +9,44 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Modules\Customer\Models\Customer;
+use Modules\Customer\Repositories\CustomerRepository;
 use Modules\Member\Jobs\SendPasswordSetupLinks;
+use Modules\Member\Models\MemberProfile;
 use Modules\Member\Services\MemberActivity;
 use Modules\Member\Services\MemberRegistrar;
-use Modules\Member\Support\LocationOptions;
+use Modules\Member\Services\ProfileSnapshot;
 use Modules\Member\Support\ProfileRules;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * One-time import of the Trust's existing member list (xlsx or csv, in the export's layout).
- * Imported members are approved; anyone without an email address is listed but cannot log in.
+ * Import of the Trust's member list (xlsx or csv, in the export's layout). New members are
+ * approved; anyone without an email address is listed but cannot log in. When asked to, rows
+ * about members already saved update them; otherwise those rows are skipped.
  */
 class MembersImporter
 {
     public function __construct(
         private MemberRegistrar $registrar,
         private MemberActivity $activity,
-        private LocationOptions $locations,
+        private ProfileSnapshot $snapshot,
+        private CustomerRepository $customers,
     ) {}
 
     /**
      * Check every row without saving anything.
      *
-     * @return list<array{line: int, name: string, email: string, status: string, errors: list<string>, data: array<string, mixed>, family: list<array<string, mixed>>}>
+     * @return list<array{line: int, name: string, email: string, status: string, errors: list<string>, changes: list<string>, update: array<string, mixed>|null, data: array<string, mixed>, family: list<array<string, mixed>>}>
      */
-    public function analyse(string $path): array
+    public function analyse(string $path, bool $updateExisting = false): array
     {
         [$rows, $family] = $this->read($path);
 
         $emails = $rows->pluck('email')->filter()->map(fn ($email) => mb_strtolower($email));
         $existing = Customer::withTrashed()->whereIn('email', $emails)->pluck('email')
             ->map(fn (string $email) => mb_strtolower($email))->flip();
+        $members = $updateExisting ? new ExistingMembers($this->snapshot) : null;
         $seen = [];
         $result = [];
         $failed = 0;
@@ -53,8 +58,16 @@ class MembersImporter
 
             $errors = $this->validate($data, $relatives);
             $status = $errors === [] ? 'create' : 'fail';
+            $repeated = $email !== '' && isset($seen[$email]);
+            $id = (string) ($row['id'] ?? '');
+            // Family rows without a member id belong to no particular member.
+            $match = $members && $status === 'create' && ! $repeated
+                ? $members->match($data, $id, $id === '' ? [] : $relatives)
+                : null;
 
-            if ($status === 'create' && $email !== '' && (isset($existing[$email]) || isset($seen[$email]))) {
+            if ($match) {
+                ['status' => $status, 'errors' => $errors] = $match;
+            } elseif ($status === 'create' && $email !== '' && (isset($existing[$email]) || $repeated)) {
                 $status = 'skip';
                 $errors = [trans('member::import.duplicate')];
             }
@@ -66,10 +79,12 @@ class MembersImporter
 
             $result[] = [
                 'line' => $index + 2,
-                'name' => trim($data['first_name'].' '.$data['last_name']),
+                'name' => Customer::joinName($data['first_name'], $data['middle_name'], $data['last_name']),
                 'email' => (string) $data['email'],
                 'status' => $status,
                 'errors' => $errors,
+                'changes' => $match['changes'] ?? [],
+                'update' => $match['update'] ?? null,
                 'data' => $data,
                 'family' => $relatives,
             ];
@@ -79,29 +94,43 @@ class MembersImporter
     }
 
     /**
-     * Create the rows that pass the checks, each in its own transaction.
+     * Save the rows that pass the checks, each in its own transaction.
      *
-     * @return array{created: int, skipped: int, failed: int}
+     * @return array{created: int, updated: int, unchanged: int, skipped: int, failed: int}
      */
-    public function run(string $path, int $adminId, bool $sendPasswordLinks = false): array
+    public function run(string $path, int $adminId, bool $sendPasswordLinks = false, bool $updateExisting = false): array
     {
-        $rows = $this->analyse($path);
-        $summary = ['created' => 0, 'skipped' => 0, 'failed' => 0];
+        $rows = $this->analyse($path, $updateExisting);
+        $summary = ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'skipped' => 0, 'failed' => 0];
         $emails = [];
-        // Nobody ever knows this password, so one hash serves the whole file.
-        $password = Hash::make(Str::random(40));
+        // A configured default is hashed once for the whole file; without one, each member
+        // gets a unique random password below, so no two share a hash and no known password
+        // is stored. Imported members reach their account through a set-password link.
+        $configuredDefault = (string) config('member.default_password');
+        $sharedPasswordHash = $configuredDefault !== '' ? Hash::make($configuredDefault) : null;
         $host = parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'trust';
 
         foreach ($rows as $row) {
+            if ($row['status'] === 'update') {
+                try {
+                    DB::transaction(fn () => $this->update($row['update'], $adminId));
+                    $summary['updated']++;
+                } catch (\Throwable $e) {
+                    report($e);
+                    $summary['failed']++;
+                }
+
+                continue;
+            }
             if ($row['status'] !== 'create') {
-                $summary[$row['status'] === 'skip' ? 'skipped' : 'failed']++;
+                $summary[['skip' => 'skipped', 'unchanged' => 'unchanged', 'fail' => 'failed'][$row['status']]]++;
 
                 continue;
             }
 
             try {
-                DB::transaction(function () use ($row, $password, $host) {
-                    $this->create($row['data'], $row['family'], $password, $host);
+                DB::transaction(function () use ($row, $sharedPasswordHash, $host) {
+                    $this->create($row['data'], $row['family'], $sharedPasswordHash ?? Hash::make(Str::random(40)), $host);
                 });
                 $summary['created']++;
                 if ($row['email'] !== '') {
@@ -119,7 +148,12 @@ class MembersImporter
             }
         }
 
-        $this->activity->log($adminId, 'imported', "Imported members: {$summary['created']} created, {$summary['skipped']} skipped, {$summary['failed']} failed");
+        if ($summary['updated'] > 0) {
+            $this->customers->flushCache(config('customer.cache.name'));
+        }
+
+        $updated = $updateExisting ? "{$summary['updated']} updated, {$summary['unchanged']} unchanged, " : '';
+        $this->activity->log($adminId, 'imported', "Imported members: {$summary['created']} created, {$updated}{$summary['skipped']} skipped, {$summary['failed']} failed");
 
         return $summary;
     }
@@ -134,6 +168,7 @@ class MembersImporter
 
         $customer = Customer::create([
             'first_name' => $data['first_name'],
+            'middle_name' => $data['middle_name'],
             'last_name' => $data['last_name'],
             'email' => $email,
             'contact_number' => $data['contact_number'],
@@ -141,19 +176,48 @@ class MembersImporter
             'status' => config('core.enabled'),
             'is_new' => config('customer.is_new.no'),
         ]);
-        $customer->forceFill(['email_verified_at' => now()])->save();
+        // Imported members were given a password they did not choose, so make them set their own.
+        $customer->forceFill(['email_verified_at' => now(), 'must_change_password' => config('core.yes')])->save();
 
         $values = ProfileRules::values($data);
-        unset($values['first_name'], $values['last_name'], $values['contact_number']);
+        unset($values['first_name'], $values['middle_name'], $values['last_name'], $values['contact_number']);
 
         $profile = $this->registrar->approved($customer);
         $profile->fill(array_filter($values, fn ($value) => $value !== null));
+        $profile->family_number = $data['family_number'];
         $profile->imported_at = now();
         $profile->save();
 
         foreach ($family as $order => $relative) {
             $profile->family()->create($relative + ['sort_order' => $order + 1]);
         }
+    }
+
+    /**
+     * Write only what differs. Account status, password, photos and relatives missing from the
+     * file are left alone.
+     *
+     * @param  array{profile_id: int, customer: array<string, mixed>, profile: array<string, mixed>, family: list<array{id: int|null, data: array<string, mixed>}>}  $update
+     */
+    private function update(array $update, int $adminId): void
+    {
+        $profile = MemberProfile::query()->lockForUpdate()->findOrFail($update['profile_id']);
+        $customer = $profile->customer ?? throw new \RuntimeException("Member profile #{$profile->id} has no account.");
+
+        $customer->forceFill($update['customer'])->save();
+        $profile->fill($update['profile'])->save();
+
+        $order = (int) $profile->family()->max('sort_order');
+        foreach ($update['family'] as ['id' => $id, 'data' => $data]) {
+            if ($id === null) {
+                $profile->family()->create($data + ['sort_order' => ++$order]);
+            } else {
+                $profile->family()->findOrFail($id)->update($data);
+            }
+        }
+
+        $fields = array_keys($update['customer'] + $update['profile'] + ($update['family'] === [] ? [] : ['family' => true]));
+        $this->activity->log($adminId, 'edited', 'Updated member #'.$customer->id.' from import: '.implode(', ', $fields));
     }
 
     /**
@@ -198,22 +262,19 @@ class MembersImporter
     {
         $text = fn (string $key) => ($value = trim(strip_tags((string) ($row[$key] ?? '')))) === '' ? null : $value;
 
-        $countries = $this->locations->countries();
-        $country = $this->code($text('country') ?? 'IN', $countries) ?? $text('country');
-        $states = collect($this->locations->statesByCountry()[$country] ?? [])->pluck('name', 'code')->all();
-
         $data = [
             'first_name' => (string) $text('first_name'),
+            'middle_name' => $text('middle_name'),
             'last_name' => (string) $text('last_name'),
             'email' => $text('email'),
             'contact_number' => $text('mobile') ?? $text('contact_number'),
             'gender' => $this->gender($text('gender')),
             'date_of_birth' => $this->date($row['date_of_birth'] ?? null),
-            'country_code' => $country,
-            'state_code' => $text('state') ? ($this->code($text('state'), $states) ?? $text('state')) : null,
+            'marital_status' => $this->maritalStatus($text('marital_status')),
+            'family_number' => $text('family_number'),
         ];
 
-        foreach (['location', 'city', 'education', 'occupation', 'designation', 'employer_name', 'business_address', 'business_phone', 'about_me'] as $field) {
+        foreach (['gotra', 'home_address', 'alternate_mobile', 'education', 'occupation', 'designation', 'employer_name', 'business_address', 'business_phone', 'about_me'] as $field) {
             $data[$field] = $text($field);
         }
 
@@ -228,11 +289,16 @@ class MembersImporter
     {
         $relationship = Str::slug((string) ($row['relationship'] ?? ''), '_');
 
+        $text = fn (string $key) => ($value = trim(strip_tags((string) ($row[$key] ?? '')))) === '' ? null : $value;
+
         return [
             'name' => trim(strip_tags((string) ($row['name'] ?? ''))),
             // "Daughter-in-law" and "daughter_in_law" both slug to the code.
             'relationship' => $relationship,
             'date_of_birth' => $this->date($row['date_of_birth'] ?? null),
+            'marital_status' => $this->maritalStatus($text('marital_status')),
+            'education' => $text('education'),
+            'occupation' => $text('occupation'),
         ];
     }
 
@@ -243,11 +309,12 @@ class MembersImporter
      */
     private function validate(array $data, array $family): array
     {
-        $rules = ProfileRules::member((string) $data['country_code']);
+        $rules = ProfileRules::member();
         unset($rules['photo'], $rules['remove_photo']);
         // Old records are often incomplete: only the name is required here.
         $rules['contact_number'] = ['nullable', 'regex:'.ProfileRules::PHONE];
         $rules['email'] = ['nullable', 'email:rfc', 'max:191'];
+        $rules['family_number'] = ['nullable', 'integer', 'min:1', 'max:999999'];
 
         $errors = Validator::make($data, $rules, [], ProfileRules::attributes())->errors()->all();
 
@@ -260,22 +327,6 @@ class MembersImporter
         }
 
         return $errors;
-    }
-
-    /**
-     * Accept a code or a name.
-     *
-     * @param  array<string, string>  $options  code => name
-     */
-    private function code(string $value, array $options): ?string
-    {
-        foreach ($options as $code => $name) {
-            if (strcasecmp($value, (string) $code) === 0 || strcasecmp($value, $name) === 0) {
-                return (string) $code;
-            }
-        }
-
-        return null;
     }
 
     private function gender(?string $value): int|string|null
@@ -291,6 +342,25 @@ class MembersImporter
         }
 
         return $value;
+    }
+
+    /**
+     * A number, the English word, or the wording of the printed family book.
+     */
+    private function maritalStatus(?string $value): int|string|null
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $book = ['અપરણિત' => 1, 'પરણિત' => 2];
+        foreach (config('member.marital_statuses') as $key => $code) {
+            if ($value === (string) $key || strcasecmp($value, $code) === 0) {
+                return $key;
+            }
+        }
+
+        return $book[$value] ?? $value;
     }
 
     /**

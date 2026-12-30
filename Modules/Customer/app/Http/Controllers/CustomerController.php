@@ -183,6 +183,8 @@ class CustomerController extends FrontendController
                 } else {
                     // Only the password changes here; nothing else the form posts may be written.
                     $this->customer->update($customer, ['password' => Hash::make($params['password'])]);
+                    // They have chosen their own password now, so lift any forced-change flag.
+                    $customer->setMustChangePassword(false);
 
                     return redirect()->route('customer.change-password', updateUrlParams(['type' => config('core.route_type')]))->with('success', trans('customer::customer.messages.password_update'));
                 }

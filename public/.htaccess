@@ -5,6 +5,10 @@
 
     RewriteEngine On
 
+    # Never execute or serve server-side script files out of user-uploaded storage, whatever
+    # the upload validation allows. /storage is a symlink to storage/app/public.
+    RewriteRule ^storage/.*\.(php[0-9]?|phtml|phar|pht|cgi|pl|py|sh|asp|aspx|jsp)$ - [F,L,NC]
+
     # HTTPS only on the live site. localhost, private-network addresses, one-word host names and
     # *.local / *.test stay on http so development keeps working. /.well-known is left for AutoSSL.
     RewriteCond %{ENV:REDIRECT_STATUS} ^$

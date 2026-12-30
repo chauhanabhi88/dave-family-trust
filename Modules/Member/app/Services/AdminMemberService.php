@@ -32,15 +32,17 @@ class AdminMemberService
         return DB::transaction(function () use ($member, $family, $photo, $familyPhotos, $adminId) {
             $customer = Customer::create([
                 'first_name' => strip_tags($member['first_name']),
+                'middle_name' => $this->middleName($member),
                 'last_name' => strip_tags($member['last_name']),
                 'email' => $member['email'],
                 'contact_number' => $member['contact_number'],
-                // Without a password the member sets one through "Forgot password".
-                'password' => Hash::make($member['password'] ?? null ?: Str::random(40)),
+                'password' => Hash::make(($member['password'] ?? null) ?: (config('member.default_password') ?: Str::random(40))),
                 'status' => (int) ($member['status'] ?? config('core.enabled')),
                 'is_new' => config('customer.is_new.no'),
             ]);
-            $customer->forceFill(['email_verified_at' => now()])->save();
+            // The member did not choose this password (admin typed it or a set-password link is
+            // sent), so require a change at next login.
+            $customer->forceFill(['email_verified_at' => now(), 'must_change_password' => config('core.yes')])->save();
 
             $profile = $this->registrar->approved($customer, [], $adminId);
             $this->saveProfile($profile, $member, $photo);
@@ -65,6 +67,9 @@ class AdminMemberService
                 'last_name' => strip_tags($member['last_name']),
                 'contact_number' => $member['contact_number'],
             ]);
+            if (array_key_exists('middle_name', $member)) {
+                $customer->middle_name = $this->middleName($member);
+            }
             if (! empty($member['password'])) {
                 $customer->password = Hash::make($member['password']);
             }
@@ -87,12 +92,22 @@ class AdminMemberService
     /**
      * @param  array<string, mixed>  $member
      */
+    private function middleName(array $member): ?string
+    {
+        return strip_tags((string) ($member['middle_name'] ?? '')) ?: null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $member
+     */
     private function saveProfile(MemberProfile $profile, array $member, ?UploadedFile $photo): void
     {
         $values = ProfileRules::values($member, config('core.encrypt.php_datepicker_format'));
-        unset($values['first_name'], $values['last_name'], $values['contact_number']);
-        $values['country_code'] = $values['country_code'] ?? 'IN';
+        unset($values['first_name'], $values['middle_name'], $values['last_name'], $values['contact_number']);
         $profile->fill($values);
+        if (array_key_exists('family_number', $member)) {
+            $profile->family_number = $member['family_number'];
+        }
 
         $old = [$profile->photo, $profile->photo_thumb];
         if ($photo) {
@@ -140,6 +155,11 @@ class AdminMemberService
                 )['date_of_birth'],
                 'sort_order' => ++$order,
             ];
+            foreach (ProfileSnapshot::FAMILY_OPTIONAL_FIELDS as $field) {
+                if (array_key_exists($field, $row)) {
+                    $data[$field] = is_string($row[$field]) ? strip_tags($row[$field]) : $row[$field];
+                }
+            }
 
             $old = [$member?->photo, $member?->photo_thumb];
             if (isset($files[$index])) {

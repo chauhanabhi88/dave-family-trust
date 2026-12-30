@@ -79,3 +79,35 @@ it('does not run a query per member', function () {
 
     expect($count())->toBe($few);
 });
+
+it('shows contact details and marital status to a logged-in member only', function () {
+    $profile = listedMember(
+        [
+            'marital_status' => 2, 'home_address' => '14 Home Street', 'alternate_mobile' => '9000000002',
+            'business_phone' => '9000000003', 'business_address' => '7 Market Road',
+        ],
+        ['contact_number' => '9000000001', 'email' => 'reach.me@example.com'],
+    );
+    $private = ['9000000001', '9000000002', '9000000003', '14 Home Street', '7 Market Road', 'reach.me@example.com', 'Married'];
+
+    $guest = $this->get(route('member.profile', $profile->slug))->assertOk()->assertSee('to see contact details');
+    foreach ($private as $value) {
+        $guest->assertDontSee($value);
+    }
+
+    actingAsMember();
+    $signedIn = $this->get(route('member.profile', $profile->slug))
+        ->assertOk()
+        ->assertHeader('Cache-Control', 'no-store, private')
+        ->assertDontSee('to see contact details');
+    foreach ($private as $value) {
+        $signedIn->assertSee($value);
+    }
+});
+
+it('hides the placeholder address of a member without an email', function () {
+    $profile = listedMember([], ['email' => 'imported-1@members.invalid']);
+    actingAsMember();
+
+    $this->get(route('member.profile', $profile->slug))->assertOk()->assertDontSee('imported-1@members.invalid');
+});

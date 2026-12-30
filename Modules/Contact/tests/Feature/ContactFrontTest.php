@@ -5,7 +5,6 @@ use Modules\Contact\Emails\ContactMail;
 use Modules\Contact\Emails\SuggestionMail;
 use Modules\Contact\Models\Contact;
 use Modules\Core\Services\SimpleCaptcha;
-use Modules\Website\Models\TravelDistance;
 
 /**
  * @param  array<string, mixed>  $overrides
@@ -156,14 +155,22 @@ it('lists one tel link per phone line and mailto links', function () {
         ->assertDontSee('not-an-email');
 });
 
-it('shows the distance table in order and only enabled rows', function () {
-    TravelDistance::factory()->create(['city' => 'Surat', 'distance_km' => 270, 'sort_order' => 2]);
-    TravelDistance::factory()->create(['city' => 'Ahmedabad', 'distance_km' => 120, 'sort_order' => 1]);
-    TravelDistance::factory()->disabled()->create(['city' => 'Hidden City']);
+it('shows only the map, contact details and form, ignoring the removed settings', function () {
+    setModuleSettings('website', [
+        'temple_name' => 'Old Temple', 'temple_address' => 'Old Temple Road', 'travel_by_bus' => 'Old bus route',
+        'travel_by_train' => 'Old train route', 'travel_by_flight' => 'Old flight route', 'distance_heading' => 'Old distances',
+        'office_address' => 'Trust Office, Rajkot',
+    ]);
 
-    $html = $this->get('/contact-us')->assertOk()->assertDontSee('Hidden City')->getContent();
-
-    expect(strpos($html, 'Ahmedabad'))->toBeLessThan(strpos($html, 'Surat'));
+    $this->get('/contact-us')->assertOk()
+        ->assertSee('Trust Office, Rajkot')
+        ->assertSee('Send us a message')
+        ->assertDontSee('Old Temple')
+        ->assertDontSee('Old bus route')
+        ->assertDontSee('Old train route')
+        ->assertDontSee('Old flight route')
+        ->assertDontSee('Old distances')
+        ->assertDontSee('<table', false);
 });
 
 it('removes html from a contact message and a suggestion before storing', function () {

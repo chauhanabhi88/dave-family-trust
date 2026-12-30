@@ -12,7 +12,7 @@ class AccountProfileRequest extends FormRequest
      */
     public function rules(): array
     {
-        return ProfileRules::member((string) $this->input('country_code'));
+        return ProfileRules::member();
     }
 
     /**

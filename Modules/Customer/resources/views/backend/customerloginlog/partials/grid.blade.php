@@ -32,7 +32,7 @@
                     @if(in_array($columnCode,['first_name','email']))
                         @php
                             $value = $columnCode == 'first_name' 
-                                    ? $customerlog->first_name." ".$customerlog->last_name
+                                    ? \Modules\Customer\Models\Customer::joinName($customerlog->first_name, $customerlog->middle_name, $customerlog->last_name)
                                     : $customerlog[$columnCode];
                         @endphp
                         <td>{{ wordWrapper($value) }}</td>

@@ -18,46 +18,46 @@ it('renders the account pages for the signed-in member', function () {
     actingAsMember($profile->customer);
 
     $this->get(route('member.account.index'))->assertOk()->assertHeader('Cache-Control', 'no-store, private');
-    $this->get(route('member.account.profile'))->assertOk()->assertSee('name="city"', false);
+    $this->get(route('member.account.profile'))->assertOk()->assertSee('name="gotra"', false);
     $this->get(route('member.account.family'))->assertOk()->assertSee('Ravi Patel');
 });
 
 it('holds a profile edit back until it is approved', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
+    $profile = listedMember(['gotra' => 'Rajkot']);
     actingAsMember($profile->customer);
 
-    $this->put(route('member.account.profile.update'), accountPayload($profile, ['city' => 'Surat', 'photo' => photoUpload()]))
+    $this->put(route('member.account.profile.update'), accountPayload($profile, ['gotra' => 'Surat', 'photo' => photoUpload()]))
         ->assertRedirect(route('member.account.index'))
         ->assertSessionHas('success');
 
     $request = $profile->pendingRequest();
-    expect($profile->fresh()->city)->toBe('Rajkot')
+    expect($profile->fresh()->gotra)->toBe('Rajkot')
         ->and($profile->fresh()->photo)->toBeNull()
         ->and($request->type)->toBe(config('member.change_request.type.update'))
-        ->and($request->changed_fields)->toEqualCanonicalizing(['city', 'photo']);
+        ->and($request->changed_fields)->toEqualCanonicalizing(['gotra', 'photo']);
     assertMemberMail('member-profile-submitted-admin');
     $this->get(route('member.profile', $profile->slug))->assertSee('Rajkot')->assertDontSee('Surat');
     $this->get(route('member.account.profile'))->assertSee('value="Surat"', false);
 });
 
 it('collects further edits into the one pending request and mails only once', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
+    $profile = listedMember(['gotra' => 'Rajkot']);
     actingAsMember($profile->customer);
 
-    $this->put(route('member.account.profile.update'), accountPayload($profile, ['city' => 'Surat']));
-    $this->put(route('member.account.profile.update'), accountPayload($profile, ['city' => 'Surat', 'occupation' => 'Teacher']));
+    $this->put(route('member.account.profile.update'), accountPayload($profile, ['gotra' => 'Surat']));
+    $this->put(route('member.account.profile.update'), accountPayload($profile, ['gotra' => 'Surat', 'occupation' => 'Teacher']));
     $this->post(route('member.account.family.store'), ['name' => 'Meera', 'relationship' => 'daughter']);
 
     expect(MemberChangeRequest::count())->toBe(1)
-        ->and($profile->pendingRequest()->changed_fields)->toEqualCanonicalizing(['city', 'occupation', 'family']);
+        ->and($profile->pendingRequest()->changed_fields)->toEqualCanonicalizing(['gotra', 'occupation', 'family']);
     Mail::assertQueued(MemberMail::class, 1);
 });
 
 it('drops the request when everything is put back as it was', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
+    $profile = listedMember(['gotra' => 'Rajkot']);
     actingAsMember($profile->customer);
 
-    $this->put(route('member.account.profile.update'), accountPayload($profile, ['city' => 'Surat']));
+    $this->put(route('member.account.profile.update'), accountPayload($profile, ['gotra' => 'Surat']));
     $this->put(route('member.account.profile.update'), accountPayload($profile));
 
     expect(MemberChangeRequest::count())->toBe(0);
@@ -86,16 +86,16 @@ it('stages adding, editing and removing family, and applies them on approval', f
 });
 
 it('leaves live data alone and removes the pending photo when a change is rejected', function () {
-    $profile = listedMember(['city' => 'Rajkot']);
+    $profile = listedMember(['gotra' => 'Rajkot']);
     actingAsMember($profile->customer);
-    $this->put(route('member.account.profile.update'), accountPayload($profile, ['city' => 'Surat', 'photo' => photoUpload()]));
+    $this->put(route('member.account.profile.update'), accountPayload($profile, ['gotra' => 'Surat', 'photo' => photoUpload()]));
     $request = $profile->pendingRequest();
     $pending = $request->payload['profile']['photo']['path'];
 
     test()->actingAs(User::factory()->withRole(['admin.member_change.approve'], 'approver')->create(), 'web');
     $this->post(route('admin.member_change.reject', $request->id), ['note' => 'Please send a clearer photo']);
 
-    expect($profile->fresh()->city)->toBe('Rajkot')
+    expect($profile->fresh()->gotra)->toBe('Rajkot')
         ->and($request->fresh()->status)->toBe(config('member.change_request.status.rejected'));
     Storage::disk('public')->assertMissing($pending);
     assertMemberMail('member-profile-rejected');

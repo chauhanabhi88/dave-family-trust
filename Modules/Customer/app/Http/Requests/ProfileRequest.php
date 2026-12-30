@@ -22,6 +22,7 @@ class ProfileRequest extends FormRequest
 
         return [
             'first_name' => 'required|max:255',
+            'middle_name' => 'nullable|max:100',
             'last_name' => 'required|max:255',
             'email' => [
                 'required',

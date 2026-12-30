@@ -20,7 +20,7 @@ class AdminMemberRequest extends FormRequest
         $format = config('core.encrypt.php_datepicker_format');
         $rules = [];
 
-        foreach (ProfileRules::member((string) $this->input('member.country_code'), $format) as $field => $fieldRules) {
+        foreach (ProfileRules::member($format) as $field => $fieldRules) {
             $rules['member.'.$field] = $fieldRules;
         }
 
@@ -28,6 +28,8 @@ class AdminMemberRequest extends FormRequest
         $max = (int) settings('customer', 'max_password_length', 64) ?: 64;
 
         $rules['member.status'] = ['nullable', Rule::in([config('core.enabled'), config('core.disabled')])];
+        // Numbered by the Trust, so members can never set it themselves.
+        $rules['member.family_number'] = ['nullable', 'integer', 'min:1', 'max:999999'];
         $rules['member.password'] = ['nullable', 'confirmed', 'min:'.$min, 'max:'.$max];
 
         if ($this->isMethod('post')) {

@@ -15,6 +15,7 @@
                 <fieldset class="grid gap-5 sm:grid-cols-2">
                     <legend class="mb-4 text-lg font-extrabold text-primary">{{ trans('customer::customer.auth.account') }}</legend>
                     <x-theme::frontend.form.input name="first_name" :label="trans('customer::customer.auth.first_name')" :value="$values['first_name']" required maxlength="100" />
+                    <x-theme::frontend.form.input name="middle_name" :label="trans('customer::customer.auth.middle_name')" :value="$values['middle_name']" maxlength="100" />
                     <x-theme::frontend.form.input name="last_name" :label="trans('customer::customer.auth.last_name')" :value="$values['last_name']" required maxlength="100" />
                     <x-theme::frontend.form.input name="contact_number" type="tel" :label="trans('customer::customer.auth.mobile')" :value="$values['contact_number']" required maxlength="15" />
                     <x-theme::frontend.form.input name="email_readonly" type="email" :label="trans('customer::customer.auth.email')" :value="$profile->customer->email" :help="trans('member::frontend.account.email_help')" readonly disabled />

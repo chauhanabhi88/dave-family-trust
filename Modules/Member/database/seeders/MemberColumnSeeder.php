@@ -20,7 +20,7 @@ class MemberColumnSeeder extends Seeder
     protected array $grids = [
         'admin.member.index' => [
             'id' => [true, true], 'photo' => [true, false], 'name' => [true, true], 'email' => [true, true], 'mobile' => [true, true],
-            'city' => [true, true], 'approval_status' => [true, false], 'changes' => [true, false], 'account_status' => [true, false],
+            'approval_status' => [true, false], 'changes' => [true, false], 'account_status' => [true, false],
             'email_verified' => [true, false], 'registered_at' => [true, true],
         ],
         'admin.member_change.index' => [

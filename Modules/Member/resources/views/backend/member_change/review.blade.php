@@ -5,10 +5,20 @@
 @endsection
 
 @php
-    $name = trim($customer->first_name.' '.$customer->last_name);
+    $name = $customer->full_name;
     $registration = $change->isRegistration();
     $unverified = ! $customer->email_verified_at
         && (int) settings('customer', 'email_verification', config('customer.email_verification.yes')) !== (int) config('customer.email_verification.no');
+    // A key the request does not carry is not being changed.
+    $describe = fn (array $data) => collect([
+        $data['name'] ?? null,
+        \Modules\Member\Models\MemberFamily::relationshipLabelFor($data['relationship'] ?? null),
+        ! empty($data['date_of_birth']) ? \Carbon\Carbon::parse($data['date_of_birth'])->format('d-m-Y') : null,
+        \Modules\Member\Models\MemberFamily::maritalStatusLabelFor($data['marital_status'] ?? null),
+        $data['education'] ?? null,
+        $data['occupation'] ?? null,
+    ])->filter()->implode(' · ');
+    $untouched = fn ($member) => $member?->only(\Modules\Member\Services\ProfileSnapshot::FAMILY_OPTIONAL_FIELDS) ?? [];
     $filled = collect($rows)->filter(fn ($row) => $registration ? $row['proposed'] !== '' : $row['changed']);
 @endphp
 
@@ -102,7 +112,7 @@
                         <td>
                             @if ($item['current'])
                                 <x-theme::frontend.avatar :src="$item['current']->thumb_url" :name="$item['current']->name" :size="44" />
-                                {{ $item['current']->name }} · {{ $item['current']->relationship_label }} · {{ $item['current']->date_of_birth?->format('d-m-Y') }}
+                                {{ $describe(['date_of_birth' => $item['current']->date_of_birth?->format('Y-m-d')] + $item['current']->only(\Modules\Member\Services\ProfileSnapshot::FAMILY_FIELDS)) }}
                             @endif
                         </td>
                         <td>
@@ -110,7 +120,7 @@
                                 @if ($item['photo'])
                                     <x-theme::frontend.avatar :src="$item['photo']" :name="$item['proposed']['name']" :size="44" />
                                 @endif
-                                {{ $item['proposed']['name'] }} · {{ \Modules\Member\Models\MemberFamily::relationshipLabelFor($item['proposed']['relationship']) }} · {{ ! empty($item['proposed']['date_of_birth']) ? \Carbon\Carbon::parse($item['proposed']['date_of_birth'])->format('d-m-Y') : '' }}
+                                {{ $describe($item['proposed'] + $untouched($item['current'])) }}
                             @endif
                         </td>
                     </tr>

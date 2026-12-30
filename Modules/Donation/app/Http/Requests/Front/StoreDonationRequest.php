@@ -57,7 +57,7 @@ class StoreDonationRequest extends FormRequest
             'donor_name' => ['required', 'string', 'max:150'],
             'donor_email' => ['required', 'email:rfc', 'max:191'],
             'donor_phone' => ['required', 'regex:/^[0-9+\-\s]{10,15}$/'],
-            'donor_city' => ['nullable', 'string', 'max:100'],
+            'donor_address' => ['nullable', 'string', 'max:500'],
             'payment_method' => ['required', 'in:'.implode(',', config('donation.payment_methods'))],
             'payment_date' => [
                 'bail', 'required', 'date_format:d-m-Y',

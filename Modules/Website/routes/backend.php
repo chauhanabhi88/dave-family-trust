@@ -5,14 +5,13 @@
 | Website backend routes (prefix `backend`, middleware `backend`)
 |--------------------------------------------------------------------------
 |
-| Five entities share the standard action set plus a drag-and-drop sort pair. Sort reuses the
+| Four entities share the standard action set plus a drag-and-drop sort pair. Sort reuses the
 | entity's `.edit` permission, the same way `update_status` does.
 */
 
 $entities = [
     'important_date' => ['prefix' => 'important-date', 'controller' => 'ImportantDateController'],
     'bulletin' => ['prefix' => 'bulletin', 'controller' => 'BulletinController'],
-    'travel_distance' => ['prefix' => 'travel-distance', 'controller' => 'TravelDistanceController'],
     'advertisement' => ['prefix' => 'advertisement', 'controller' => 'AdvertisementController'],
     'student_corner' => ['prefix' => 'student-corner', 'controller' => 'StudentCornerController'],
 ];

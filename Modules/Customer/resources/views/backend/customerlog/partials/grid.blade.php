@@ -30,7 +30,7 @@
                         $value = $customerlog[$columnCode] ?? null;
                     @endphp
                     @if($columnCode == 'first_name')
-                        <td>{{ isset($customerlog->first_name) && !empty($customerlog->first_name) ? wordWrapper($customerlog->first_name." ".$customerlog->last_name) : '-' }}</td>
+                        <td>{{ isset($customerlog->first_name) && !empty($customerlog->first_name) ? wordWrapper(\Modules\Customer\Models\Customer::joinName($customerlog->first_name, $customerlog->middle_name, $customerlog->last_name)) : '-' }}</td>
                     @elseif($columnCode=='email')
                         <td>{{ wordWrapper($customerlog[$columnCode]) }}</td>
                     @elseif($columnCode == 'status')

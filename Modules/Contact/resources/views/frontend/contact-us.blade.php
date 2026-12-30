@@ -1,9 +1,9 @@
 @extends('theme::layouts.frontend.app')
 
 @section('title', trans('contact::contact_front.titles.contact_us'))
-@section('description', filled($templeAddress)
-    ? \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($templeAddress), 155)
-    : trans('contact::contact_front.titles.contact_us').' — '.($templeName ?: config('app.name')))
+@section('description', filled($officeAddress)
+    ? \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish($officeAddress), 155)
+    : trans('contact::contact_front.titles.contact_us').' — '.config('app.name'))
 
 @section('content')
     <x-theme::frontend.page-header :title="trans('contact::contact_front.titles.contact_us')" :breadcrumbs="[['Home', '/'], [trans('contact::contact_front.titles.contact_us')]]" />
@@ -13,12 +13,6 @@
             <section aria-labelledby="map-heading" class="relative overflow-hidden rounded-2xl border border-border bg-placeholder">
                 <h2 id="map-heading" class="sr-only">{{ trans('contact::contact_front.titles.find_us') }}</h2>
                 <iframe src="{{ $mapUrl }}" title="{{ trans('contact::contact_front.labels.map_title') }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="h-[360px] w-full border-0"></iframe>
-                @if ($templeName || $templeAddress)
-                    <div class="absolute bottom-4 left-4 max-w-xs rounded-xl bg-surface p-4 shadow-lg">
-                        @if ($templeName)<p class="font-bold text-primary" lang="gu">{{ $templeName }}</p>@endif
-                        @if ($templeAddress)<p class="mt-1 whitespace-pre-line text-sm text-text-muted" lang="gu">{{ $templeAddress }}</p>@endif
-                    </div>
-                @endif
             </section>
         @endif
 
@@ -39,12 +33,6 @@
             </section>
 
             <div class="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                @if ($templeAddress)
-                    <x-theme::frontend.card>
-                        <h3 class="text-lg text-primary">{{ trans('contact::contact_front.labels.temple') }}</h3>
-                        <p class="mt-2 whitespace-pre-line text-text-muted" lang="gu">{{ $templeAddress }}</p>
-                    </x-theme::frontend.card>
-                @endif
                 @if ($officeAddress)
                     <x-theme::frontend.card>
                         <h3 class="text-lg text-primary">{{ trans('contact::contact_front.labels.office') }}</h3>
@@ -73,46 +61,5 @@
                 @endif
             </div>
         </div>
-
-        @if (array_filter($travel))
-            <section aria-labelledby="travel-heading">
-                <h2 id="travel-heading" class="text-3xl text-primary">{{ trans('contact::contact_front.titles.getting_here') }}</h2>
-                <div class="mt-6 grid gap-4 md:grid-cols-3">
-                    @foreach (['bus' => 'by_bus', 'train' => 'by_train', 'flight' => 'by_flight'] as $key => $label)
-                        @if ($travel[$key] !== '')
-                            <x-theme::frontend.card>
-                                <h3 class="text-lg text-primary">{{ trans('contact::contact_front.labels.'.$label) }}</h3>
-                                <p class="mt-2 whitespace-pre-line text-text-muted" lang="gu">{{ $travel[$key] }}</p>
-                            </x-theme::frontend.card>
-                        @endif
-                    @endforeach
-                </div>
-            </section>
-        @endif
-
-        @if ($distances->isNotEmpty())
-            <section aria-labelledby="distance-heading">
-                <h2 id="distance-heading" class="text-3xl text-primary">{{ $distanceHeading }}</h2>
-                <div class="mt-6 overflow-x-auto rounded-xl border border-border bg-surface">
-                    <table class="w-full text-left">
-                        <caption class="sr-only">{{ $distanceHeading }}</caption>
-                        <thead class="bg-primary-soft text-sm text-text-strong">
-                            <tr>
-                                <th scope="col" class="px-4 py-3">{{ trans('contact::contact_front.labels.city') }}</th>
-                                <th scope="col" class="px-4 py-3 text-right">{{ trans('contact::contact_front.labels.distance') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($distances as $row)
-                                <tr class="border-t border-border">
-                                    <th scope="row" class="px-4 py-3 font-semibold" lang="gu">{{ $row->city }}</th>
-                                    <td class="px-4 py-3 text-right">{{ $row->distance_km }} km</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        @endif
     </div>
 @endsection

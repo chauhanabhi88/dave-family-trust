@@ -2,8 +2,8 @@
 
 namespace Modules\Core\Providers;
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Route;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -59,7 +59,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapFrontRoutes()
     {
         Route::namespace($this->namespace)
-            ->group(__DIR__ . '/../../routes/front.php');
+            ->group(__DIR__.'/../../routes/front.php');
     }
 
     /**
@@ -71,9 +71,13 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function mapBackendRoutes()
     {
-        $adminPrefix = config("core.admin-prefix");
+        $adminPrefix = config('core.admin-prefix');
+        // Require an authenticated admin for the whole group, so a route that forgets its
+        // `can:` rule fails closed instead of being reachable by anyone (e.g. the Summernote
+        // temp-image upload and reset_filter, which carry no `can:` of their own).
         Route::prefix($adminPrefix)
-            ->namespace($this->namespace . "\Backend")
-            ->group(__DIR__ . '/../../routes/backend.php');
+            ->middleware('backend')
+            ->namespace($this->namespace."\Backend")
+            ->group(__DIR__.'/../../routes/backend.php');
     }
 }

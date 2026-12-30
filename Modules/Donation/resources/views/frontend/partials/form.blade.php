@@ -42,7 +42,9 @@
             <x-theme::frontend.form.input name="donor_name" :label="trans('donation::frontend.form.name')" :value="$prefill['donor_name'] ?? null" required autocomplete="name" maxlength="150" />
             <x-theme::frontend.form.input name="donor_email" type="email" :label="trans('donation::frontend.form.email')" :value="$prefill['donor_email'] ?? null" required autocomplete="email" maxlength="191" />
             <x-theme::frontend.form.input name="donor_phone" type="tel" :label="trans('donation::frontend.form.phone')" :value="$prefill['donor_phone'] ?? null" required autocomplete="tel" maxlength="15" />
-            <x-theme::frontend.form.input name="donor_city" :label="trans('donation::frontend.form.city')" :value="$prefill['donor_city'] ?? null" autocomplete="address-level2" maxlength="100" />
+            <div class="sm:col-span-2">
+                <x-theme::frontend.form.textarea name="donor_address" :label="trans('donation::frontend.form.address')" :value="$prefill['donor_address'] ?? null" rows="2" autocomplete="street-address" maxlength="500" />
+            </div>
         </div>
 
         <fieldset>

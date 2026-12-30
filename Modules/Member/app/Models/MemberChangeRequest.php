@@ -62,7 +62,7 @@ class MemberChangeRequest extends Model
     }
 
     /**
-     * What the request touches, in words: "City", "Photo", "Family +2 −1".
+     * What the request touches, in words: "Occupation", "Photo", "Family +2 −1".
      *
      * @return list<string>
      */

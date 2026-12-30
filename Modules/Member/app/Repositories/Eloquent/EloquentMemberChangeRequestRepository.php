@@ -5,6 +5,7 @@ namespace Modules\Member\Repositories\Eloquent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\Core\Repositories\Eloquent\EloquentBaseRepository;
+use Modules\Customer\Models\Customer;
 use Modules\Member\Repositories\MemberChangeRequestRepository;
 
 class EloquentMemberChangeRequestRepository extends EloquentBaseRepository implements MemberChangeRequestRepository
@@ -38,7 +39,7 @@ class EloquentMemberChangeRequestRepository extends EloquentBaseRepository imple
             $query->where('member_change_request.type', $type);
         }
         if ($name = $this->filterValue($request, 'name')) {
-            $query->whereRaw("CONCAT(customer.first_name, ' ', customer.last_name) like ?", [$this->like($name)]);
+            Customer::whereNameLike($query, $this->like($name), 'customer.');
         }
 
         match ((string) $this->filterValue($request, 'email_verified')) {

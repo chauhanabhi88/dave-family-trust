@@ -23,15 +23,15 @@
             <ul role="list" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 @foreach ($members as $member)
                     @php
-                        $name = trim($member->customer->first_name.' '.$member->customer->last_name);
+                        $name = $member->customer->full_name;
                         $url = route('member.profile', updateUrlParams([$member->slug]));
                     @endphp
                     <li class="flex">
                         <article class="flex w-full flex-col items-center gap-3 rounded-2xl border border-border bg-surface p-5 text-center">
-                            <x-theme::frontend.avatar :src="$member->thumb_url ?? $defaultAvatar" :name="$name" :size="96" />
+                            <x-theme::frontend.avatar :src="$member->thumb_url ?? $defaultAvatar" :name="$member->customer->first_name.' '.$member->customer->last_name" :size="96" />
                             <div class="min-w-0">
                                 <h2 class="text-lg leading-snug">{{ $name }}</h2>
-                                <p class="text-sm text-text-muted">{{ collect([$member->designation, $member->city])->filter()->implode(' · ') }}</p>
+                                <p class="text-sm text-text-muted">{{ $member->designation }}</p>
                             </div>
                             <a href="{{ $url }}" class="mt-auto font-semibold text-accent-ink hover:underline" aria-label="{{ trans('member::frontend.directory.view') }}: {{ $name }}">{{ trans('member::frontend.directory.view') }}</a>
                         </article>

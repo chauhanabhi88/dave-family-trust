@@ -18,7 +18,6 @@ return [
     ],
     'website::important_date.titles.module' => $set('important_date'),
     'website::bulletin.titles.module' => $set('bulletin'),
-    'website::travel_distance.titles.module' => $set('travel_distance'),
     'website::advertisement.titles.module' => $set('advertisement'),
     'website::student_corner.titles.module' => $set('student_corner'),
 ];

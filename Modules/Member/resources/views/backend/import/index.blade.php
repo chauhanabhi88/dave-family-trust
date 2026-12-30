@@ -32,12 +32,19 @@
                 <input type="file" name="file" id="file" class="form-control-file" accept=".xlsx,.csv" required>
                 @error('file')<label class="error">{{ $message }}</label>@enderror
             </div>
+            <div class="form-group">
+                <label class="d-block"><input type="checkbox" name="update_existing" value="1" @checked($updateExisting)> {{ trans('member::import.update_existing') }}</label>
+            </div>
             <button type="submit" class="btn btn-primary">{{ trans('member::import.preview') }}</button>
             {{ formEnd() }}
         @else
             @php $counts = collect($rows)->countBy('status'); @endphp
             <p>
                 <span class="badge badge-success">{{ trans('member::import.create') }}: {{ $counts->get('create', 0) }}</span>
+                @if ($updateExisting)
+                    <span class="badge badge-info">{{ trans('member::import.update') }}: {{ $counts->get('update', 0) }}</span>
+                    <span class="badge badge-light">{{ trans('member::import.unchanged') }}: {{ $counts->get('unchanged', 0) }}</span>
+                @endif
                 <span class="badge badge-secondary">{{ trans('member::import.skip') }}: {{ $counts->get('skip', 0) }}</span>
                 <span class="badge badge-danger">{{ trans('member::import.fail') }}: {{ $counts->get('fail', 0) }}</span>
             </p>
@@ -49,16 +56,21 @@
                         <th>{{ trans('member::member.labels.email') }}</th>
                         <th>{{ trans('member::member.labels.family') }}</th>
                         <th>{{ trans('member::import.result') }}</th>
-                        <th>{{ trans('member::import.problem') }}</th>
+                        <th>{{ trans('member::import.'.($updateExisting ? 'changes' : 'problem')) }}</th>
                     </tr>
                     @forelse ($rows as $row)
-                        <tr class="{{ ['create' => '', 'skip' => 'table-secondary', 'fail' => 'table-danger'][$row['status']] }}">
+                        <tr class="{{ ['create' => '', 'update' => 'table-info', 'unchanged' => '', 'skip' => 'table-secondary', 'fail' => 'table-danger'][$row['status']] }}">
                             <td>{{ $row['line'] }}</td>
                             <td>{{ $row['name'] }}</td>
                             <td>{{ $row['email'] }}</td>
                             <td>{{ count($row['family']) }}</td>
                             <td>{{ trans('member::import.'.$row['status']) }}</td>
-                            <td>{{ implode(' ', $row['errors']) }}</td>
+                            <td>
+                                @foreach ($row['changes'] as $change)
+                                    <div>{{ $change }}</div>
+                                @endforeach
+                                {{ implode(' ', $row['errors']) }}
+                            </td>
                         </tr>
                     @empty
                         <tr><td colspan="6">{{ trans('member::import.empty') }}</td></tr>
@@ -66,11 +78,14 @@
                 </table>
             </div>
             <div class="d-flex">
-                @if ($counts->get('create', 0) > 0)
+                @if ($counts->get('create', 0) + $counts->get('update', 0) > 0)
                     {{ formStart(null, 'POST', 'admin.member.import.run', updateUrlParams()) }}
                     <input type="hidden" name="token" value="{{ $token }}">
+                    <input type="hidden" name="update_existing" value="{{ $updateExisting ? 1 : 0 }}">
                     <label class="d-block"><input type="checkbox" name="send_password_links" value="1"> {{ trans('member::import.send_password_links') }}</label>
-                    <button type="submit" class="btn btn-primary mr-2">{{ trans('member::import.confirm', ['count' => $counts->get('create', 0)]) }}</button>
+                    <button type="submit" class="btn btn-primary mr-2">{{ $updateExisting
+                        ? trans('member::import.confirm_with_updates', ['create' => $counts->get('create', 0), 'update' => $counts->get('update', 0)])
+                        : trans('member::import.confirm', ['count' => $counts->get('create', 0)]) }}</button>
                     {{ formEnd() }}
                 @endif
                 <a class="btn btn-secondary" href="{{ route('admin.member.import', updateUrlParams()) }}">{{ trans('member::import.cancel') }}</a>

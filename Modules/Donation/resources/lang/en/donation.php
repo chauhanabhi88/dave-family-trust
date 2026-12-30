@@ -24,7 +24,7 @@ return [
         'donor_name' => 'Donor',
         'donor_email' => 'Email',
         'donor_phone' => 'Mobile',
-        'donor_city' => 'City',
+        'donor_address' => 'Address',
         'amount' => 'Amount',
         'payment_method' => 'Paid via',
         'upi_reference' => 'UTR / transaction ID',

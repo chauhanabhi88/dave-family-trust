@@ -55,7 +55,7 @@ class ChangeRequestService
     /**
      * Add a family member (`$key` null) or edit one, live or still waiting.
      *
-     * @param  array<string, mixed>  $data  name, relationship, date_of_birth (Y-m-d)
+     * @param  array<string, mixed>  $data  ProfileSnapshot::FAMILY_FIELDS, date of birth as Y-m-d
      */
     public function stageFamily(MemberProfile $profile, ?string $key, array $data, ?UploadedFile $photo = null, bool $removePhoto = false): ?MemberChangeRequest
     {
@@ -74,6 +74,11 @@ class ChangeRequestService
             $entry['name'] = strip_tags((string) $data['name']);
             $entry['relationship'] = $data['relationship'];
             $entry['date_of_birth'] = $data['date_of_birth'] ?? null;
+            foreach (ProfileSnapshot::FAMILY_OPTIONAL_FIELDS as $field) {
+                if (array_key_exists($field, $data)) {
+                    $entry[$field] = is_string($data[$field]) ? strip_tags($data[$field]) : $data[$field];
+                }
+            }
 
             if ($photo || $removePhoto) {
                 $this->collectFiles($entry['photo'] ?? null, $discard);

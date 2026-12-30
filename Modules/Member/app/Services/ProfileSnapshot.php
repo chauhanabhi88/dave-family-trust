@@ -12,14 +12,18 @@ use Modules\Member\Models\MemberProfile;
  */
 class ProfileSnapshot
 {
-    public const CUSTOMER_FIELDS = ['first_name', 'last_name', 'contact_number'];
+    public const CUSTOMER_FIELDS = ['first_name', 'middle_name', 'last_name', 'contact_number'];
 
     public const PROFILE_FIELDS = [
-        'gender', 'date_of_birth', 'location', 'city', 'state_code', 'country_code', 'education',
-        'occupation', 'designation', 'employer_name', 'business_address', 'business_phone', 'about_me',
+        'gender', 'date_of_birth', 'marital_status', 'gotra', 'home_address', 'alternate_mobile',
+        'education', 'occupation', 'designation', 'employer_name',
+        'business_address', 'business_phone', 'about_me',
     ];
 
-    public const FAMILY_FIELDS = ['name', 'relationship', 'date_of_birth'];
+    /** A pending entry without one of these keys leaves the live value alone. */
+    public const FAMILY_OPTIONAL_FIELDS = ['marital_status', 'education', 'occupation'];
+
+    public const FAMILY_FIELDS = ['name', 'relationship', 'date_of_birth', ...self::FAMILY_OPTIONAL_FIELDS];
 
     public function __construct(private MemberPhotos $photos) {}
 
@@ -68,7 +72,7 @@ class ProfileSnapshot
     /**
      * The family as it would look after approval. A removal stays in the list, marked.
      *
-     * @return list<array{key: string, id: int|null, name: string, relationship: string, date_of_birth: ?string, age: ?int, photo_url: ?string, pending: ?string}>
+     * @return list<array<string, mixed>>
      */
     public function proposedFamily(MemberProfile $profile, ?MemberChangeRequest $request): array
     {
@@ -77,16 +81,20 @@ class ProfileSnapshot
 
         foreach ($profile->family as $member) {
             $change = $changes->get('m'.$member->id);
-            $row = $this->familyRow('m'.$member->id, $member->id, [
+            $live = [
                 'name' => $member->name,
                 'relationship' => $member->relationship,
                 'date_of_birth' => $member->date_of_birth?->format('Y-m-d'),
-            ], $member->thumb_url);
+                'marital_status' => $member->marital_status,
+                'education' => $member->education,
+                'occupation' => $member->occupation,
+            ];
+            $row = $this->familyRow('m'.$member->id, $member->id, $live, $member->thumb_url);
 
             if ($change && $change['_action'] === 'delete') {
                 $row['pending'] = 'removal';
             } elseif ($change) {
-                $row = $this->familyRow('m'.$member->id, $member->id, $change, $this->familyPhotoUrl($change, $member));
+                $row = $this->familyRow('m'.$member->id, $member->id, $change + array_intersect_key($live, array_flip(self::FAMILY_OPTIONAL_FIELDS)), $this->familyPhotoUrl($change, $member));
                 $row['pending'] = 'changed';
             }
 
@@ -212,7 +220,7 @@ class ProfileSnapshot
         return match ($field) {
             'gender' => trans('member::member.genders.'.config('member.genders.'.$value)),
             'date_of_birth' => Carbon::parse($value)->format('d-m-Y'),
-            'country_code' => getCountryNameByCode($value) ?: (string) $value,
+            'marital_status' => MemberFamily::maritalStatusLabelFor($value),
             default => (string) $value,
         };
     }
@@ -232,6 +240,12 @@ class ProfileSnapshot
             return false;
         }
 
+        foreach (self::FAMILY_OPTIONAL_FIELDS as $field) {
+            if (array_key_exists($field, $entry) && ! $this->same($entry[$field], $member->{$field})) {
+                return false;
+            }
+        }
+
         return $this->same($entry['name'], $member->name)
             && $this->same($entry['relationship'], $member->relationship)
             && $this->same($entry['date_of_birth'], $member->date_of_birth?->format('Y-m-d'));
@@ -239,7 +253,7 @@ class ProfileSnapshot
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array{key: string, id: int|null, name: string, relationship: string, date_of_birth: ?string, age: ?int, photo_url: ?string, pending: ?string}
+     * @return array<string, mixed>
      */
     private function familyRow(string $key, ?int $id, array $data, ?string $photoUrl): array
     {
@@ -253,6 +267,9 @@ class ProfileSnapshot
             'relationship' => (string) ($data['relationship'] ?? ''),
             'date_of_birth' => $birth?->format('Y-m-d'),
             'age' => $birth?->age,
+            'marital_status' => $data['marital_status'] ?? null,
+            'education' => $data['education'] ?? null,
+            'occupation' => $data['occupation'] ?? null,
             'photo_url' => $photoUrl,
             'pending' => null,
         ];

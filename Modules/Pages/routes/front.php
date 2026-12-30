@@ -24,6 +24,7 @@ Route::get('/knowledge/{slug}', [
     'as' => 'pages.knowledge',
     'uses' => 'PageController@knowledge',
 ]);
+
 Route::any('/{slug}', [
     'as' => 'page',
     'uses' => 'PageController@page',

@@ -28,7 +28,7 @@ class DonationFactory extends Factory
             'donor_name' => fake()->name(),
             'donor_email' => fake()->unique()->safeEmail(),
             'donor_phone' => fake()->unique()->numerify('9#########'),
-            'donor_city' => 'Rajkot',
+            'donor_address' => '11, Prabhu Residency, Raiya Road, Rajkot',
             'amount' => 1001,
             'payment_method' => config('donation.payment_methods.upi'),
             'payment_date' => now()->subDay()->toDateString(),

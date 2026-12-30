@@ -19,6 +19,10 @@ return [
 
     'story_sources' => ['website' => 1, 'manual' => 2],
 
+    // How long the emailed thank-you and receipt links stay valid. Kept short to limit exposure
+    // of the donor's details (name, amount, receipt) if a link is forwarded, cached or logged.
+    'signed_url_days' => 7,
+
     // Payment screenshot kept for the admin: re-encoded as JPEG, which also drops EXIF data.
     'screenshot' => ['max_long_edge' => 2000, 'quality' => 85],
 

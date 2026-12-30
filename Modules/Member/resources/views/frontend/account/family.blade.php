@@ -16,6 +16,12 @@
                         <p class="text-sm text-text-muted">
                             {{ \Modules\Member\Models\MemberFamily::relationshipLabelFor($member['relationship']) }}@if ($member['age'] !== null) · {{ trans('member::frontend.directory.age', ['age' => $member['age']]) }}@endif
                         </p>
+                        @php
+                            $more = collect([\Modules\Member\Models\MemberFamily::maritalStatusLabelFor($member['marital_status']), $member['education'], $member['occupation']])->filter()->implode(' · ');
+                        @endphp
+                        @if ($more !== '')
+                            <p class="text-sm text-text-muted">{{ $more }}</p>
+                        @endif
                         @if ($member['pending'])
                             <x-theme::frontend.badge :tone="$member['pending'] === 'removal' ? 'danger' : 'warning'" class="mt-1">{{ trans('member::frontend.account.pending_'.$member['pending']) }}</x-theme::frontend.badge>
                         @endif

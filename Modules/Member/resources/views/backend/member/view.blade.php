@@ -5,7 +5,7 @@
 @endsection
 
 @php
-    $name = trim($customer->first_name.' '.$customer->last_name);
+    $name = $customer->full_name;
     $snapshot = app(\Modules\Member\Services\ProfileSnapshot::class);
     $live = $snapshot->live($profile);
 @endphp
@@ -44,10 +44,11 @@
                     <img src="{{ $profile->thumb_url }}" alt="{{ $name }}" width="120" height="120" class="mb-3" style="object-fit:cover">
                 @endif
                 <table class="table table-bordered table-sm">
+                    <tr><th style="width:220px">{{ trans('member::member.labels.family_number') }}</th><td>{{ $profile->family_number }}</td></tr>
                     @foreach ($live as $field => $value)
                         <tr>
                             <th style="width:220px">{{ trans('member::member.labels.'.$field) }}</th>
-                            <td>{!! nl2br(e($field === 'state_code' ? (getStateName((string) $profile->country_code, $value) ?? $value) : $snapshot->display($field, $value))) !!}</td>
+                            <td>{!! nl2br(e($snapshot->display($field, $value))) !!}</td>
                         </tr>
                     @endforeach
                     <tr><th>{{ trans('member::member.labels.age') }}</th><td>{{ $profile->age }}</td></tr>
@@ -64,6 +65,9 @@
                             <th>{{ trans('member::member.labels.name') }}</th>
                             <th>{{ trans('member::member.labels.relationship') }}</th>
                             <th>{{ trans('member::member.labels.age') }}</th>
+                            <th>{{ trans('member::member.labels.marital_status') }}</th>
+                            <th>{{ trans('member::member.labels.education') }}</th>
+                            <th>{{ trans('member::member.labels.occupation') }}</th>
                         </tr>
                         @foreach ($profile->family as $relative)
                             <tr>
@@ -71,6 +75,9 @@
                                 <td>{{ $relative->name }}</td>
                                 <td>{{ $relative->relationship_label }}</td>
                                 <td>{{ $relative->age }}</td>
+                                <td>{{ \Modules\Member\Models\MemberFamily::maritalStatusLabelFor($relative->marital_status) }}</td>
+                                <td>{{ $relative->education }}</td>
+                                <td>{{ $relative->occupation }}</td>
                             </tr>
                         @endforeach
                     </table>
@@ -112,6 +119,7 @@
             <div class="tab-pane fade" id="tab-account" role="tabpanel">
                 <table class="table table-bordered table-sm">
                     <tr><th style="width:220px">{{ trans('member::member.labels.email') }}</th><td>{{ $customer->email }}</td></tr>
+                    <tr><th>{{ trans('member::member.labels.username') }}</th><td>{{ $customer->username }}</td></tr>
                     <tr><th>{{ trans('member::member.labels.verified_at') }}</th><td>{{ $customer->email_verified_at ? getFormatedDate($customer->email_verified_at, getGridDateFormat()) : trans('member::member.messages.never') }}</td></tr>
                     <tr><th>{{ trans('member::member.labels.approval_status') }}</th><td>{{ trans('member::member.approval.'.$profile->approval_status) }}</td></tr>
                     <tr><th>{{ trans('member::member.labels.registered_at') }}</th><td>{{ getFormatedDate($customer->created_at, getGridDateFormat()) }}</td></tr>

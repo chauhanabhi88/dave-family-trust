@@ -1,5 +1,5 @@
 @php use Modules\Theme\Support\SiteLayoutData; @endphp
-<nav aria-label="Main" class="hidden items-center gap-1 text-[15px] font-semibold lg:flex">
+<nav aria-label="Main" class="hidden shrink-0 items-center gap-0.5 whitespace-nowrap text-sm font-semibold lg:flex xl:gap-1 xl:text-[15px]">
     @foreach ($site['menu'] as $item)
         {{-- The call-to-action item is the button below, so it is not repeated as a plain link. --}}
         @continue(! empty($item['cta']))
@@ -13,7 +13,7 @@
             <div class="relative" x-data="dropdownNav" @mouseenter="hoverIn()" @mouseleave="hoverOut()" @keydown.escape="escape()" @focusout="focusOut($event)">
                 <button type="button" x-ref="trigger" @click="toggle()" @keydown.arrow-down.prevent="arrowDown()" @keydown.arrow-up.prevent="arrowUp()"
                         :aria-expanded="open.toString()" aria-haspopup="true"
-                        class="flex items-center gap-1.5 rounded-sm px-3.5 py-2.5 {{ $itemClass }}" :class="open && 'bg-primary-soft text-primary'">
+                        class="flex items-center gap-1 rounded-sm px-2 py-2.5 xl:gap-1.5 xl:px-3.5 {{ $itemClass }}" :class="open && 'bg-primary-soft text-primary'">
                     {{ $item['label'] }}
                     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" :class="open && 'rotate-180'" class="transition-transform"><path d="M6 9l6 6 6-6"></path></svg>
                 </button>
@@ -33,11 +33,11 @@
                 </div>
             </div>
         @else
-            <a href="{{ $item['url'] }}" @if ($active) aria-current="page" @endif class="rounded-sm px-3.5 py-2.5 {{ $itemClass }}">{{ $item['label'] }}</a>
+            <a href="{{ $item['url'] }}" @if ($active) aria-current="page" @endif class="rounded-sm px-2 py-2.5 xl:px-3.5 {{ $itemClass }}">{{ $item['label'] }}</a>
         @endif
     @endforeach
 
     @php $donationActive = SiteLayoutData::isActive(['donation.*']); @endphp
     <a href="{{ $site['donation_url'] }}" @if ($donationActive) aria-current="page" @endif
-       class="ml-1.5 rounded-sm px-[18px] py-2.5 font-bold text-white {{ $donationActive ? 'bg-accent-ink' : 'bg-accent hover:bg-accent-ink' }}">Donation</a>
+       class="ml-1 rounded-sm px-3 py-2.5 xl:ml-1.5 xl:px-[18px] font-bold text-white {{ $donationActive ? 'bg-accent-ink' : 'bg-accent hover:bg-accent-ink' }}">Donation</a>
 </nav>

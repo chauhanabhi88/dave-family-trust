@@ -17,10 +17,6 @@ return [
         'name' => 'Bulletin',
         'lang_path' => 'website::bulletin.labels',
     ],
-    'travel_distance' => [
-        'name' => 'TravelDistance',
-        'lang_path' => 'website::travel_distance.labels',
-    ],
     'advertisement' => [
         'name' => 'Advertisement',
         'lang_path' => 'website::advertisement.labels',

@@ -88,13 +88,6 @@ return [
             'label' => 'YouTube URL',
             'comment' => 'Left empty, the button is hidden.',
         ],
-        'temple_name' => [
-            'label' => 'Temple name',
-        ],
-        'temple_address' => [
-            'label' => 'Temple address',
-            'comment' => 'English or Gujarati.',
-        ],
         'contact_phones' => [
             'label' => 'Contact phone numbers',
             'comment' => 'One per line.',
@@ -106,18 +99,6 @@ return [
         'map_embed_url' => [
             'label' => 'Google Map embed URL',
             'comment' => 'The src of the "Embed a map" iframe from Google Maps. No API key needed.',
-        ],
-        'travel_by_bus' => [
-            'label' => 'Travel by bus',
-        ],
-        'travel_by_train' => [
-            'label' => 'Travel by train',
-        ],
-        'travel_by_flight' => [
-            'label' => 'Travel by flight',
-        ],
-        'distance_heading' => [
-            'label' => 'Distance table heading',
         ],
         'important_dates_subtitle' => [
             'label' => 'Important dates subtitle',

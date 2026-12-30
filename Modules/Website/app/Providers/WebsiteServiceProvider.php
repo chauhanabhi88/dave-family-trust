@@ -19,7 +19,6 @@ use Modules\Website\Models\Advertisement;
 use Modules\Website\Models\Bulletin;
 use Modules\Website\Models\ImportantDate;
 use Modules\Website\Models\StudentAchievement;
-use Modules\Website\Models\TravelDistance;
 use Modules\Website\Observers\FlushSiteMenu;
 use Modules\Website\Repositories\AdvertisementRepository;
 use Modules\Website\Repositories\BulletinRepository;
@@ -27,15 +26,12 @@ use Modules\Website\Repositories\Cache\CacheAdvertisementDecorator;
 use Modules\Website\Repositories\Cache\CacheBulletinDecorator;
 use Modules\Website\Repositories\Cache\CacheImportantDateDecorator;
 use Modules\Website\Repositories\Cache\CacheStudentAchievementDecorator;
-use Modules\Website\Repositories\Cache\CacheTravelDistanceDecorator;
 use Modules\Website\Repositories\Eloquent\EloquentAdvertisementRepository;
 use Modules\Website\Repositories\Eloquent\EloquentBulletinRepository;
 use Modules\Website\Repositories\Eloquent\EloquentImportantDateRepository;
 use Modules\Website\Repositories\Eloquent\EloquentStudentAchievementRepository;
-use Modules\Website\Repositories\Eloquent\EloquentTravelDistanceRepository;
 use Modules\Website\Repositories\ImportantDateRepository;
 use Modules\Website\Repositories\StudentAchievementRepository;
-use Modules\Website\Repositories\TravelDistanceRepository;
 use Modules\Website\Support\ModuleCheck;
 use Modules\Website\View\Composers\HomeComposer;
 use Modules\Website\View\Composers\SiteLayoutComposer;
@@ -94,7 +90,6 @@ class WebsiteServiceProvider extends ServiceProvider
         $bindings = [
             ImportantDateRepository::class => [EloquentImportantDateRepository::class, ImportantDate::class, CacheImportantDateDecorator::class],
             BulletinRepository::class => [EloquentBulletinRepository::class, Bulletin::class, CacheBulletinDecorator::class],
-            TravelDistanceRepository::class => [EloquentTravelDistanceRepository::class, TravelDistance::class, CacheTravelDistanceDecorator::class],
             AdvertisementRepository::class => [EloquentAdvertisementRepository::class, Advertisement::class, CacheAdvertisementDecorator::class],
             StudentAchievementRepository::class => [EloquentStudentAchievementRepository::class, StudentAchievement::class, CacheStudentAchievementDecorator::class],
         ];

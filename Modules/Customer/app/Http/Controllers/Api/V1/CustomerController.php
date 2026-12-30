@@ -61,6 +61,7 @@ class CustomerController extends Controller
                         ->symbols(),
                 ],
                 'first_name' => 'required|min:3',
+                'middle_name' => 'nullable|string|max:100',
                 'last_name' => 'required|min:3',
                 'profile_picture' => 'mimes:'.(! empty(settings('customer', 'image_type')) ? settings('customer', 'image_type') : config('customer.default_image_type')).'|max:'.$this->getMaxImageSize() * 1024,
             ];
@@ -95,6 +96,7 @@ class CustomerController extends Controller
             }
             $customerData = [
                 'first_name' => $data['first_name'],
+                'middle_name' => $data['middle_name'] ?? null,
                 'last_name' => $data['last_name'],
                 'email' => $data['email'],
                 'password' => Hash::make(encryptPassword($data['password'])),
@@ -123,7 +125,8 @@ class CustomerController extends Controller
     {
         try {
             $rules = [
-                'email' => 'required|email',
+                // Email or username; only something written as an address is checked as one.
+                'email' => str_contains((string) $request->email, '@') ? 'required|email' : 'required|string',
                 'password' => 'required',
             ];
             $validator = Validator::make($request->all(), $rules, [
@@ -162,9 +165,9 @@ class CustomerController extends Controller
         if (empty($appVersion)) {
             $appVersion = $request->header('App-Version');
         }
-        $customer = $this->customerRepo->where('email', $request->email)->latest()->first();
+        $customer = Customer::whereLogin((string) $request->email)->latest()->first();
         if (empty($customer)) {
-            $customer = $this->customerRepo->where('email', $request->email)->withTrashed()->latest()->first();
+            $customer = Customer::whereLogin((string) $request->email)->withTrashed()->latest()->first();
         }
         if (! empty($customer)) {
 

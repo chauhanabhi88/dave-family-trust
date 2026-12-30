@@ -42,7 +42,6 @@ it('previews without saving, then imports the good rows', function () {
     $ramesh = Customer::where('email', 'ramesh@example.org')->firstOrFail();
     expect($ramesh->memberProfile->approved_at)->not->toBeNull()
         ->and($ramesh->memberProfile->imported_at)->not->toBeNull()
-        ->and($ramesh->memberProfile->state_code)->toBe('GJ')
         ->and($ramesh->memberProfile->date_of_birth->format('Y-m-d'))->toBe('1975-08-15')
         ->and(Customer::where('first_name', 'Sita')->value('email'))->toEndWith('.invalid')
         ->and(Storage::disk('local')->allFiles('member/imports'))->toBe([]);

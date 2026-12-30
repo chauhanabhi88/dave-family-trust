@@ -1,22 +1,18 @@
 @extends('theme::layouts.frontend.app')
 
 @php
-    $name = trim($profile->customer->first_name.' '.$profile->customer->last_name);
-    $subtitle = collect([$profile->designation, $profile->city])->filter()->implode(' · ');
+    $name = $profile->customer->full_name;
+    $subtitle = (string) $profile->designation;
     // The date of birth is private: only the age is ever sent to the page.
     $details = collect([
         'gender' => $profile->gender ? trans('member::member.genders.'.config('member.genders.'.$profile->gender)) : null,
         'age' => $profile->age,
-        'location' => $profile->location,
-        'city' => $profile->city,
-        'state_code' => getStateName((string) $profile->country_code, $profile->state_code),
-        'country_code' => getCountryNameByCode($profile->country_code),
+        'marital_status' => $isMember && $profile->marital_status ? \Modules\Member\Models\MemberFamily::maritalStatusLabelFor($profile->marital_status) : null,
+        'gotra' => $profile->gotra,
         'education' => $profile->education,
         'occupation' => $profile->occupation,
         'designation' => $profile->designation,
         'employer_name' => $profile->employer_name,
-        'business_address' => $profile->business_address,
-        'business_phone' => $profile->business_phone,
     ])->filter(fn ($value) => filled($value));
 @endphp
 
@@ -31,7 +27,7 @@
 
     <div class="container-site max-w-4xl py-10">
         <div class="mb-8 flex flex-wrap items-center gap-5">
-            <x-theme::frontend.avatar :src="$profile->photo_url ?? $defaultAvatar" :name="$name" :size="128" />
+            <x-theme::frontend.avatar :src="$profile->photo_url ?? $defaultAvatar" :name="$profile->customer->first_name.' '.$profile->customer->last_name" :size="128" />
             @if ($subtitle)
                 <p class="text-lg font-semibold text-text-muted">{{ $subtitle }}</p>
             @endif
@@ -48,19 +44,42 @@
                             @foreach ($details as $field => $value)
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-[0.1em] text-text-subtle">{{ trans('member::member.labels.'.$field) }}</dt>
-                                    <dd class="mt-1 font-semibold text-text-strong">
-                                        @if ($field === 'business_phone')
-                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $value) }}" class="text-accent-ink hover:underline">{{ $value }}</a>
-                                        @else
-                                            {!! nl2br(e($value)) !!}
-                                        @endif
-                                    </dd>
+                                    <dd class="mt-1 font-semibold text-text-strong">{!! nl2br(e($value)) !!}</dd>
                                 </div>
                             @endforeach
                         </dl>
                     @elseif (! $profile->about_me)
                         <p class="text-text-muted">{{ trans('member::frontend.directory.no_details') }}</p>
                     @endif
+
+                    <div class="mt-6 border-t border-border pt-6">
+                        <h2 class="mb-4 text-lg font-extrabold text-primary">{{ trans('member::frontend.directory.contact') }}</h2>
+                        @if (! $isMember)
+                            <p class="text-text-muted">
+                                <a href="{{ route('customer.login', updateUrlParams()) }}" class="font-semibold text-accent-ink hover:underline">{{ trans('member::frontend.directory.login') }}</a>
+                                {{ trans('member::frontend.directory.login_to_see_contact') }}
+                            </p>
+                        @elseif ($contact === [])
+                            <p class="text-text-muted">{{ trans('member::frontend.directory.no_contact') }}</p>
+                        @else
+                            <dl class="grid gap-5 sm:grid-cols-2">
+                                @foreach ($contact as $field => $value)
+                                    <div class="min-w-0">
+                                        <dt class="text-xs font-bold uppercase tracking-[0.1em] text-text-subtle">{{ trans('member::member.labels.'.$field) }}</dt>
+                                        <dd class="mt-1 break-words font-semibold text-text-strong">
+                                            @if (in_array($field, ['contact_number', 'alternate_mobile', 'business_phone'], true))
+                                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $value) }}" class="text-accent-ink hover:underline">{{ $value }}</a>
+                                            @elseif ($field === 'email')
+                                                <a href="mailto:{{ $value }}" class="text-accent-ink hover:underline">{{ $value }}</a>
+                                            @else
+                                                {!! nl2br(e($value)) !!}
+                                            @endif
+                                        </dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endif
+                    </div>
                 </x-theme::frontend.card>
             </x-slot:about>
 

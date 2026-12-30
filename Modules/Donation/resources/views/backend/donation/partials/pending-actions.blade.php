@@ -26,7 +26,7 @@
                                 </div>
                                 <div class="form-group col-md-6">
                                     <label for="story_city">{{ trans('donation::donation.view.story_city') }}</label>
-                                    <input type="text" name="story[city]" id="story_city" class="form-control" maxlength="100" value="{{ old('story.city', $donation->donor_city) }}">
+                                    <input type="text" name="story[city]" id="story_city" class="form-control" maxlength="100" value="{{ old('story.city') }}">
                                 </div>
                             </div>
                             <div class="form-group">
