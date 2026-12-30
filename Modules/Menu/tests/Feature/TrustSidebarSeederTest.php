@@ -119,3 +119,30 @@ it('shows the Trust Admin members, donations, settings and accounts', function (
         ->not->toContain('|Cron Jobs|')
         ->not->toContain('|Modules|');
 });
+
+it('drops the Add rows and single-screen groups without re-creating any row', function () {
+    expect(childLabels('Gallery'))->toBe(['Albums'])
+        ->and(childLabels('Pages'))->toBe(['All Pages'])
+        ->and(childLabels('Admin Users'))->toContain('Admin List', 'Roles')->not->toContain('Add Admin');
+
+    foreach (['admin.role.index' => 'Admin Users', 'admin.mail.index' => 'System', 'admin.mail_log.index' => 'System', 'admin.menu.index' => 'System'] as $link => $group) {
+        expect(Menu::find(Menu::where('link', $link)->value('parent_id'))->label)->toBe($group);
+    }
+});
+
+it('gives every visible screen an icon and keeps one chosen by hand', function () {
+    $visible = fn (int $parent) => Menu::where('parent_id', $parent)->where('status', config('core.enabled'))->get();
+
+    foreach ($visible(0) as $top) {
+        expect($top->icon)->not->toBeEmpty("{$top->label} has no icon");
+
+        foreach ($visible($top->id)->filter(fn (Menu $row) => filled($row->link)) as $row) {
+            expect($row->icon)->not->toBeEmpty("{$row->label} has no icon");
+        }
+    }
+
+    Menu::where('link', 'admin.page.index')->update(['icon' => 'fas fa-star']);
+    $this->seed(TrustSidebarSeeder::class);
+
+    expect(Menu::where('link', 'admin.page.index')->value('icon'))->toBe('fas fa-star');
+});

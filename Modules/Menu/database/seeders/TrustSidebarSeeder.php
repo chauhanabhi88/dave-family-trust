@@ -2,6 +2,7 @@
 
 namespace Modules\Menu\Database\Seeders;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 use Modules\Menu\Models\Menu;
 
@@ -26,6 +27,69 @@ class TrustSidebarSeeder extends Seeder
         'admin.customerLog.index',
     ];
 
+    /**
+     * "Add …" rows. Every list screen has its own Add button, so these only lengthen the menu.
+     *
+     * @var list<string>
+     */
+    protected array $addLinks = [
+        'admin.page.create', 'admin.user.create', 'admin.role.create', 'admin.gallery_album.create',
+        'admin.mail.create', 'admin.menu.create', 'admin.language.create', 'admin.cron.create',
+        'admin.bannergroup.create',
+    ];
+
+    /**
+     * Groups that held a single screen: the screen takes the group's place and name.
+     *
+     * @var array<string, string>
+     */
+    protected array $flattened = [
+        'admin.role.index' => 'Roles',
+        'admin.mail.index' => 'Mail Templates',
+        'admin.mail_log.index' => 'Mail Log',
+        'admin.menu.index' => 'Menu',
+    ];
+
+    /**
+     * Given only to a row that has no icon, so one chosen in the menu editor stays.
+     *
+     * @var array<string, string>
+     */
+    protected array $icons = [
+        'admin.website.welcome' => 'fas fa-handshake',
+        'admin.important_date.index' => 'fas fa-calendar-alt',
+        'admin.bulletin.index' => 'fas fa-bullhorn',
+        'admin.advertisement.index' => 'fas fa-ad',
+        'admin.student_corner.index' => 'fas fa-user-graduate',
+        'admin.past_chairman.index' => 'fas fa-history',
+        'admin.trustee.index' => 'fas fa-user-tie',
+        'admin.committee.index' => 'fas fa-sitemap',
+        'admin.committee_member.index' => 'fas fa-id-badge',
+        'admin.customer.deletedCustomer' => 'fas fa-user-slash',
+        'admin.customerloginlog.index' => 'fas fa-sign-in-alt',
+        'admin.donation.index' => 'fas fa-hourglass-half',
+        'admin.donation.all' => 'fas fa-list',
+        'admin.donor_story.index' => 'fas fa-quote-left',
+        'admin.donation.integrity' => 'fas fa-shield-alt',
+        'admin.page.index' => 'fas fa-copy',
+        'admin.gallery_album.index' => 'fas fa-photo-video',
+        'admin.contact.index' => 'fas fa-comment-dots',
+        'admin.suggestion.index' => 'fas fa-lightbulb',
+        'admin.user.index' => 'fas fa-user-cog',
+        'admin.role.index' => 'fas fa-key',
+        'admin.deleted_user.index' => 'fas fa-user-times',
+        'admin.module.index' => 'fas fa-puzzle-piece',
+        'admin.cron.index' => 'fas fa-clock',
+        'admin.schedule.index' => 'fas fa-calendar-check',
+        'admin.language.index' => 'fas fa-language',
+        'admin.translation.index' => 'fas fa-exchange-alt',
+        'admin.country.index' => 'fas fa-globe',
+        'admin.mail.index' => 'fas fa-envelope-open-text',
+        'admin.mail_log.index' => 'fas fa-inbox',
+        'admin.bannergroup.index' => 'fas fa-layer-group',
+        'admin.menu.index' => 'fas fa-bars',
+    ];
+
     public function run(): void
     {
         $system = $this->system();
@@ -35,6 +99,61 @@ class TrustSidebarSeeder extends Seeder
         $this->sliderImages();
         $this->orderTopLevel($system);
         $this->hide();
+        $this->tidy($system);
+    }
+
+    /**
+     * Shorter lists, plain names and an icon on every row. Rows are moved, never re-created,
+     * because the grid column settings belong to their ids.
+     */
+    protected function tidy(Menu $system): void
+    {
+        Menu::whereIn('link', $this->addLinks)->update(['status' => config('core.disabled')]);
+
+        foreach ($this->flattened as $link => $label) {
+            $this->flatten($link, $label);
+        }
+
+        Menu::where('link', 'admin.page.index')->where('label', 'List')->update(['label' => 'All Pages']);
+        $system->update(['icon' => $system->icon ?: 'fas fa-tools']);
+
+        foreach ($this->icons as $link => $icon) {
+            $this->iconFor(Menu::where('link', $link), $icon);
+        }
+
+        // The groups under System are found by a screen they hold.
+        foreach (['admin.cron.index' => 'fas fa-clock', 'admin.language.index' => 'fas fa-language', 'admin.bannergroup.index' => 'fas fa-images'] as $link => $icon) {
+            $group = $this->groupOf($link);
+
+            if ($group && $group->id !== $system->id) {
+                $this->iconFor(Menu::whereKey($group->id), $icon);
+            }
+        }
+    }
+
+    /**
+     * @param  Builder<Menu>  $rows
+     */
+    protected function iconFor(Builder $rows, string $icon): void
+    {
+        $rows->where(fn ($query) => $query->whereNull('icon')->orWhere('icon', ''))->update(['icon' => $icon]);
+    }
+
+    protected function flatten(string $link, string $label): void
+    {
+        $row = Menu::where('link', $link)->first();
+        $group = $row ? Menu::find($row->parent_id) : null;
+
+        // Only a group named after its one screen; "Admin Users" and "System" hold several.
+        if (! $group || $group->label !== $label) {
+            return;
+        }
+
+        $row->update(['parent_id' => $group->parent_id, 'label' => $label, 'sort_order' => $group->sort_order]);
+
+        if (! Menu::where('parent_id', $group->id)->where('status', config('core.enabled'))->exists()) {
+            $group->update(['status' => config('core.disabled')]);
+        }
     }
 
     /**

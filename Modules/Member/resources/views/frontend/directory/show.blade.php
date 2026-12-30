@@ -7,13 +7,12 @@
     $details = collect([
         'gender' => $profile->gender ? trans('member::member.genders.'.config('member.genders.'.$profile->gender)) : null,
         'age' => $profile->age,
+        'marital_status' => $isMember && $profile->marital_status ? \Modules\Member\Models\MemberFamily::maritalStatusLabelFor($profile->marital_status) : null,
         'gotra' => $profile->gotra,
         'education' => $profile->education,
         'occupation' => $profile->occupation,
         'designation' => $profile->designation,
         'employer_name' => $profile->employer_name,
-        'business_address' => $profile->business_address,
-        'business_phone' => $profile->business_phone,
     ])->filter(fn ($value) => filled($value));
 @endphp
 
@@ -45,19 +44,42 @@
                             @foreach ($details as $field => $value)
                                 <div>
                                     <dt class="text-xs font-bold uppercase tracking-[0.1em] text-text-subtle">{{ trans('member::member.labels.'.$field) }}</dt>
-                                    <dd class="mt-1 font-semibold text-text-strong">
-                                        @if ($field === 'business_phone')
-                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $value) }}" class="text-accent-ink hover:underline">{{ $value }}</a>
-                                        @else
-                                            {!! nl2br(e($value)) !!}
-                                        @endif
-                                    </dd>
+                                    <dd class="mt-1 font-semibold text-text-strong">{!! nl2br(e($value)) !!}</dd>
                                 </div>
                             @endforeach
                         </dl>
                     @elseif (! $profile->about_me)
                         <p class="text-text-muted">{{ trans('member::frontend.directory.no_details') }}</p>
                     @endif
+
+                    <div class="mt-6 border-t border-border pt-6">
+                        <h2 class="mb-4 text-lg font-extrabold text-primary">{{ trans('member::frontend.directory.contact') }}</h2>
+                        @if (! $isMember)
+                            <p class="text-text-muted">
+                                <a href="{{ route('customer.login', updateUrlParams()) }}" class="font-semibold text-accent-ink hover:underline">{{ trans('member::frontend.directory.login') }}</a>
+                                {{ trans('member::frontend.directory.login_to_see_contact') }}
+                            </p>
+                        @elseif ($contact === [])
+                            <p class="text-text-muted">{{ trans('member::frontend.directory.no_contact') }}</p>
+                        @else
+                            <dl class="grid gap-5 sm:grid-cols-2">
+                                @foreach ($contact as $field => $value)
+                                    <div class="min-w-0">
+                                        <dt class="text-xs font-bold uppercase tracking-[0.1em] text-text-subtle">{{ trans('member::member.labels.'.$field) }}</dt>
+                                        <dd class="mt-1 break-words font-semibold text-text-strong">
+                                            @if (in_array($field, ['contact_number', 'alternate_mobile', 'business_phone'], true))
+                                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $value) }}" class="text-accent-ink hover:underline">{{ $value }}</a>
+                                            @elseif ($field === 'email')
+                                                <a href="mailto:{{ $value }}" class="text-accent-ink hover:underline">{{ $value }}</a>
+                                            @else
+                                                {!! nl2br(e($value)) !!}
+                                            @endif
+                                        </dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endif
+                    </div>
                 </x-theme::frontend.card>
             </x-slot:about>
 
